@@ -427,38 +427,49 @@
   <div class="app-shell">
     <!-- Левая панель навигации -->
     <aside class="sidebar" id="sidebar">
-      <div class="p-3 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-lg">🎧</span>
-          <span class="font-bold text-sm truncate">Music Vault</span>
+      <div class="p-3.5 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-base shadow-lg shadow-violet-950/50 shrink-0">🎧</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-white truncate tracking-tight">Music Vault</div>
+            <div class="text-[10px] text-zinc-400 truncate">Музыкальный дневник</div>
+          </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-memory" title="Воспоминание из прошлого" class="px-2 py-1.5 rounded-lg bg-[#272732] hover:bg-[#323240] text-xs cursor-pointer">🕰️</button>
-          <button id="btn-lifebuoy" title="Спасательный круг (треки 1–3)" class="px-2 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/50 text-xs cursor-pointer">🛟</button>
-          <button id="btn-new-note" class="px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">+ Запись</button>
+          <button id="btn-memory" title="Воспоминание из прошлого" class="p-1.5 rounded-lg bg-[#272732] hover:bg-[#323240] text-xs cursor-pointer">🕰️</button>
+          <button id="btn-lifebuoy" title="Спасательный круг (треки 1–3)" class="p-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/50 text-xs cursor-pointer">🛟</button>
+          <button id="btn-new-note" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-violet-950/40 cursor-pointer">+ Якорь</button>
         </div>
+      </div>
+
+      <!-- Карточка личного профиля пользователя -->
+      <div class="p-2.5 border-b border-[var(--border-color)]">
+        <button id="btn-account-modal" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-[#23232e] to-[#1d1d26] hover:from-[#2b2b38] hover:to-[#242430] border border-white/10 flex items-center gap-2.5 text-left transition cursor-pointer">
+          <div id="profile-avatar-circle" class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-500 text-zinc-950 font-bold text-sm flex items-center justify-center shrink-0 shadow">
+            A
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-profile-name" class="text-xs font-semibold text-white truncate">Гость</div>
+            <div id="sidebar-user-badge" class="text-[10.5px] text-emerald-400 truncate">Личный профиль · Нажми для входа</div>
+          </div>
+          <span class="text-zinc-400 text-xs">⚙️</span>
+        </button>
       </div>
 
       <div class="p-2.5 border-b border-[var(--border-color)]">
         <input
           id="search-input"
           type="text"
-          placeholder="Фильтр по песне, дате, #тегу..."
-          class="w-full px-3 py-1.5 rounded-lg bg-[#141419] border border-[var(--border-color)] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+          placeholder="🔍 Поиск по треку, дате, #тегу..."
+          class="w-full px-3 py-2 rounded-xl bg-[#141419] border border-[var(--border-color)] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500"
         />
       </div>
 
       <div id="folder-tree" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
 
-      <div class="p-2.5 border-t border-[var(--border-color)] space-y-2">
-        <button id="btn-account-modal" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-700/50 text-xs font-medium text-emerald-200 flex items-center justify-between cursor-pointer">
-          <span>👤 Профиль и облако</span>
-          <span id="sidebar-user-badge" class="text-[10px] text-emerald-400">Подключение...</span>
-        </button>
-        <div class="flex items-center justify-between gap-2">
-          <button id="btn-sync-modal" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#252530] hover:bg-[#30303e] text-xs font-medium text-zinc-200 cursor-pointer">☁️ Gist / Расширение</button>
-          <button id="btn-share-graph" class="py-1.5 px-2.5 rounded-lg bg-violet-950/60 hover:bg-violet-900/60 border border-violet-700/50 text-xs font-medium text-violet-200 cursor-pointer">🔗 Поделиться</button>
-        </div>
+      <div class="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+        <button id="btn-sync-modal" class="flex-1 py-2 px-2.5 rounded-xl bg-[#252530] hover:bg-[#30303e] text-xs font-medium text-zinc-200 cursor-pointer">☁️ Бэкап / Плагин</button>
+        <button id="btn-share-graph" class="py-2 px-3 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-xs font-semibold text-violet-200 cursor-pointer">🔗 Поделиться</button>
       </div>
     </aside>
 
@@ -689,31 +700,31 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-white">📥 Входящие треки из расширения</h2>
-              <p class="text-xs text-zinc-400">Автоматически пойманные треки из YouTube, Spotify и Яндекс Музыки</p>
+              <p class="text-xs text-zinc-400">Автоматически пойманные песни из браузера перед добавлением в дневник</p>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btn-refresh-inbox" class="px-3 py-1.5 rounded-lg bg-[#252532] hover:bg-[#323242] text-xs text-zinc-200 cursor-pointer">🔄 Обновить</button>
-              <button id="btn-clear-inbox" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/50 text-xs text-rose-200 cursor-pointer">Очистить</button>
+              <button id="btn-refresh-inbox" class="px-3 py-1.5 rounded-lg bg-[#262632] hover:bg-[#323242] text-xs text-zinc-200 cursor-pointer">🔄 Обновить</button>
+              <button id="btn-clear-inbox" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-xs text-rose-200 cursor-pointer">Очистить</button>
             </div>
           </div>
           <div id="inbox-list" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <!-- Нижняя строка статуса и экспорта -->
+      <!-- Нижняя строка состояния -->
       <footer class="status-bar">
         <div class="flex items-center gap-3">
           <span id="status-count">0 якорей</span>
           <span>·</span>
-          <span id="status-sync">Локально</span>
+          <span id="status-sync">Локально / Облако</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2">
           <button id="btn-export-md" class="hover:text-white cursor-pointer">Экспорт .md</button>
           <span>·</span>
           <button id="btn-export-json" class="hover:text-white cursor-pointer">JSON</button>
           <span>·</span>
           <button id="btn-import-json" class="hover:text-white cursor-pointer">Импорт</button>
-          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
         </div>
       </footer>
     </div>
@@ -723,13 +734,68 @@
   <div id="lifebuoy-modal" class="modal-backdrop">
     <div class="modal-card space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-emerald-300">🛟 Спасательный круг</h3>
+        <h3 class="text-base font-bold text-emerald-300">🛟 Спасательный круг (треки 1–3)</h3>
         <button id="btn-close-lifebuoy" class="text-zinc-400 hover:text-white text-sm cursor-pointer">✕</button>
       </div>
       <div id="lifebuoy-content" class="text-xs text-zinc-300"></div>
       <div class="flex flex-wrap justify-end gap-2">
         <button id="btn-another-lifebuoy" class="px-3 py-1.5 rounded-lg bg-[#262634] hover:bg-[#343446] text-xs text-zinc-200 cursor-pointer">🎲 Другой трек</button>
         <button id="btn-open-lifebuoy-note" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer">Открыть запись</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Профиль, регистрация, переключение аккаунтов и облако -->
+  <div id="account-modal" class="modal-backdrop">
+    <div class="modal-card space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="modal-avatar-circle" class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-500 text-zinc-950 font-bold text-base flex items-center justify-center">A</div>
+          <div>
+            <h3 class="text-base font-bold text-white">Личный профиль Music Vault</h3>
+            <div class="text-[11px] text-zinc-400">У каждого пользователя свой изолированный дневник и граф</div>
+          </div>
+        </div>
+        <button id="btn-close-account" class="text-zinc-400 hover:text-white text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[#15151c] border border-white/10 space-y-2.5">
+          <div class="font-semibold text-zinc-200">1. Настройка твоего профиля</div>
+          <div>
+            <label for="input-display-name" class="block text-zinc-400 mb-1">Твоё имя или никнейм</label>
+            <input id="input-display-name" type="text" placeholder="Например: Alex Music" class="w-full px-3 py-2 rounded-lg bg-[#101015] border border-[var(--border-color)] text-white" />
+          </div>
+          <div>
+            <label for="input-profile-handle" class="block text-zinc-400 mb-1">Логин / Секретный ключ профиля (для входа с телефона)</label>
+            <div class="flex gap-2">
+              <input id="input-profile-handle" type="text" placeholder="Придумай уникальный логин..." class="flex-1 px-3 py-2 rounded-lg bg-[#101015] border border-[var(--border-color)] text-emerald-300 font-mono" />
+              <button id="btn-copy-profile-id" class="px-3 py-2 rounded-lg bg-[#252532] hover:bg-[#323244] text-zinc-200 shrink-0 cursor-pointer">Копировать</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-save-profile-name" class="flex-1 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-semibold text-white cursor-pointer">Сохранить профиль</button>
+            <button id="btn-create-fresh-profile" class="px-3 py-2 rounded-lg bg-[#252532] hover:bg-[#323244] text-zinc-200 cursor-pointer">+ Новый аккаунт</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#15151c] border border-white/10 space-y-2">
+          <div class="font-semibold text-zinc-200">2. Войти в существующий профиль</div>
+          <p class="text-[11px] text-zinc-400">Введи свой логин/ID профиля, чтобы открыть свои записи с другого устройства или переключиться между аккаунтами:</p>
+          <div class="flex gap-2">
+            <input id="input-restore-profile-id" type="text" placeholder="Введи логин или ID профиля..." class="flex-1 px-3 py-2 rounded-lg bg-[#101015] border border-[var(--border-color)] text-white" />
+            <button id="btn-restore-profile" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-white cursor-pointer">Войти</button>
+          </div>
+        </div>
+
+        <details class="p-3 rounded-xl bg-[#15151c] border border-white/10">
+          <summary class="cursor-pointer font-semibold text-violet-300">☁️ Своя база Firebase для внешнего домена (Vercel / Netlify)</summary>
+          <p class="text-[11px] text-zinc-400 mt-2 mb-2 leading-relaxed">
+            Если ты выложил сайт на <b>Vercel</b> и хочешь, чтобы все посетители могли регистрировать профили и синхронизироваться между устройствами, вставь JSON-конфиг своего бесплатного проекта Firebase:
+          </p>
+          <textarea id="input-custom-firebase" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-2.5 py-2 rounded-lg bg-[#101015] border border-[var(--border-color)] text-[11px] font-mono text-zinc-200"></textarea>
+          <button id="btn-save-custom-firebase" class="mt-2 w-full py-1.5 rounded-lg bg-violet-600/80 hover:bg-violet-600 text-white font-medium cursor-pointer">Подключить базу сайта</button>
+        </details>
       </div>
     </div>
   </div>
@@ -745,44 +811,6 @@
       <div class="flex flex-wrap justify-end gap-2">
         <button id="btn-another-memory" class="px-3 py-1.5 rounded-lg bg-[#262634] hover:bg-[#343446] text-xs text-zinc-200 cursor-pointer">🎲 Ещё воспоминание</button>
         <button id="btn-open-memory-note" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white cursor-pointer">Открыть запись</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Модальное окно: Профиль, вход с другого устройства и облако -->
-  <div id="account-modal" class="modal-backdrop">
-    <div class="modal-card space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-emerald-300">👤 Личный облачный профиль</h3>
-        <button id="btn-close-account" class="text-zinc-400 hover:text-white text-sm cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-zinc-300 leading-relaxed">
-        Твои музыкальные якоря автоматически сохраняются в облаке. Чтобы открыть свой дневник на телефоне или другом компьютере, просто скопируй свой <b>ID профиля</b> и вставь его там.
-      </p>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label for="input-display-name" class="block text-zinc-400 mb-1">Твоё имя или никнейм (видно при отправке ссылки)</label>
-          <div class="flex gap-2">
-            <input id="input-display-name" type="text" placeholder="Например: Alex Music" class="flex-1 px-3 py-2 rounded-lg bg-[#141419] border border-[var(--border-color)] text-white" />
-            <button id="btn-save-profile-name" class="px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 font-semibold text-white cursor-pointer">Сохранить</button>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-[#141419] border border-[var(--border-color)] space-y-1.5">
-          <div class="text-[11px] text-zinc-400">Твой личный ID профиля (ключ доступа):</div>
-          <div class="flex items-center justify-between gap-2">
-            <code id="my-profile-id-text" class="text-emerald-300 font-mono text-[11px] break-all">Загрузка...</code>
-            <button id="btn-copy-profile-id" class="px-2.5 py-1 rounded-lg bg-[#252532] hover:bg-[#323244] text-zinc-200 shrink-0 cursor-pointer">Копировать</button>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-[var(--border-color)] space-y-2">
-          <label for="input-restore-profile-id" class="block text-zinc-400">Открыть свой дневник с другого устройства (вставь ID):</label>
-          <div class="flex gap-2">
-            <input id="input-restore-profile-id" type="text" placeholder="Вставь ID профиля..." class="flex-1 px-3 py-2 rounded-lg bg-[#141419] border border-[var(--border-color)] text-white" />
-            <button id="btn-restore-profile" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-white cursor-pointer">Подключить</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -851,30 +879,139 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (() => {
+      const STORAGE_PREFIX = 'obsidian_music_vault_user_data_';
       const STORAGE_KEY = 'obsidian_music_vault_entries_v1';
       const INBOX_KEY = 'obsidian_music_vault_inbox_v1';
+      const DEMO_FLAG_KEY = 'obsidian_music_vault_demo_init_v1';
       const GIST_CFG_KEY = 'obsidian_music_vault_gist_cfg_v1';
-      const DEMO_FLAG_KEY = 'obsidian_music_vault_demo_v1';
-      const PROFILE_KEY = 'obsidian_music_vault_profile_v1';
+      const PROFILE_KEY = 'obsidian_music_vault_profile_v2';
+      const CUSTOM_FB_KEY = 'obsidian_music_vault_custom_fb_v1';
 
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'music-vault-public';
+      let firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      if (!firebaseConfig) {
+        try {
+          const savedFb = localStorage.getItem(CUSTOM_FB_KEY);
+          if (savedFb) firebaseConfig = JSON.parse(savedFb);
+        } catch (_) {}
+      }
 
       let fbApp = null;
       let fbAuth = null;
       let fbDb = null;
-      let currentUser = null;
-      let activeVaultId = null;
-      let displayName = 'Музыкальный дневник';
-      let isReadOnlyPublicView = false;
-      let publicViewerOwnerId = null;
-
       if (firebaseConfig) {
         try {
           fbApp = initializeApp(firebaseConfig);
           fbAuth = getAuth(fbApp);
           fbDb = getFirestore(fbApp);
         } catch (_) {}
+      }
+      let currentUser = null;
+      let activeVaultId = null;
+      let displayName = 'Гость';
+      let isReadOnlyPublicView = false;
+      let publicViewerOwnerId = null;
+      function getUserStorageKey(vaultId) {
+        return STORAGE_PREFIX + (vaultId || 'default');
+      }
+
+      function updateProfileUI() {
+        const cleanName = (displayName || 'Гость').trim();
+        const initial = cleanName.charAt(0).toUpperCase() || 'M';
+        const avatar1 = document.getElementById('profile-avatar-circle');
+        const avatar2 = document.getElementById('modal-avatar-circle');
+        const nameEl = document.getElementById('sidebar-profile-name');
+        const badgeEl = document.getElementById('sidebar-user-badge');
+        const handleInput = document.getElementById('input-profile-handle');
+
+        if (avatar1) avatar1.textContent = initial;
+        if (avatar2) avatar2.textContent = initial;
+        if (nameEl) nameEl.textContent = cleanName;
+        if (badgeEl) {
+          badgeEl.textContent = activeVaultId
+            ? `ID: ${activeVaultId.slice(0, 12)}${activeVaultId.length > 12 ? '…' : ''}`
+            : 'Нажми, чтобы создать профиль';
+        }
+        if (handleInput && activeVaultId) {
+          handleInput.value = activeVaultId;
+        }
+      }
+
+      function loadState() {
+        loadProfileMeta();
+        if (!activeVaultId) {
+          activeVaultId = 'user-' + Math.random().toString(36).slice(2, 10);
+          saveProfileMeta();
+        }
+        updateProfileUI();
+
+        entries = [];
+        inboxEntries = [];
+
+        try {
+          const raw = localStorage.getItem(getUserStorageKey(activeVaultId));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.entries)) entries = parsed.entries;
+            if (Array.isArray(parsed.inbox)) inboxEntries = parsed.inbox;
+          } else {
+            const legacyRaw = localStorage.getItem('obsidian_music_vault_entries_v1');
+            if (legacyRaw) {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (Array.isArray(legacyParsed) && legacyParsed.length > 0) {
+                entries = legacyParsed;
+              }
+            }
+          }
+        } catch (_) {}
+
+        const demoFlagKey = getUserStorageKey(activeVaultId) + '_demo';
+        if (entries.length === 0 && !localStorage.getItem(demoFlagKey)) {
+          entries = createDemoEntries();
+          localStorage.setItem(demoFlagKey, '1');
+          saveState(true);
+        }
+
+        const hasDemo = entries.some((e) => String(e.id).startsWith('demo-'));
+        demoBanner.style.display = hasDemo ? 'flex' : 'none';
+      }
+
+      function saveState(skipGist) {
+        if (isReadOnlyPublicView) return;
+        try {
+          localStorage.setItem(getUserStorageKey(activeVaultId), JSON.stringify({
+            displayName,
+            entries,
+            inbox: inboxEntries
+          }));
+        } catch (_) {}
+        saveToCloudFirestore();
+        if (!skipGist) {
+          pushToGistSilent();
+        }
+      }
+
+      function saveInboxLocal() {
+        if (isReadOnlyPublicView) return;
+        saveState(true);
+      }
+
+      function loadProfileMeta() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+          if (raw.displayName) displayName = raw.displayName;
+          if (raw.linkedVaultId) activeVaultId = raw.linkedVaultId;
+        } catch (_) {}
+      }
+
+      function saveProfileMeta() {
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify({
+            displayName,
+            linkedVaultId: activeVaultId
+          }));
+        } catch (_) {}
+        updateProfileUI();
       }
 
       const TAG_COLORS = {
@@ -1794,41 +1931,86 @@
 
       const accountModal = document.getElementById('account-modal');
       document.getElementById('btn-account-modal').addEventListener('click', () => {
-        const idText = document.getElementById('my-profile-id-text');
-        if (idText) idText.textContent = activeVaultId || 'Автономный режим';
-        document.getElementById('input-display-name').value = displayName;
+        const handleInput = document.getElementById('input-profile-handle');
+        if (handleInput) handleInput.value = activeVaultId || '';
+        document.getElementById('input-display-name').value = displayName === 'Гость' ? '' : displayName;
+        const customFbEl = document.getElementById('input-custom-firebase');
+        if (customFbEl) customFbEl.value = localStorage.getItem(CUSTOM_FB_KEY) || '';
         accountModal.classList.add('open');
       });
       document.getElementById('btn-close-account').addEventListener('click', () => {
         accountModal.classList.remove('open');
       });
       document.getElementById('btn-copy-profile-id').addEventListener('click', () => {
-        if (activeVaultId) copyTextSafe(activeVaultId, 'ID профиля скопирован');
+        const val = document.getElementById('input-profile-handle').value.trim() || activeVaultId;
+        if (val) copyTextSafe(val, 'Логин / ID профиля скопирован');
       });
       document.getElementById('btn-save-profile-name').addEventListener('click', async () => {
-        const val = document.getElementById('input-display-name').value.trim();
-        if (!val) return;
-        displayName = val;
+        const newName = document.getElementById('input-display-name').value.trim();
+        const newHandle = document.getElementById('input-profile-handle').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (newName) displayName = newName;
+        if (newHandle && newHandle !== activeVaultId) {
+          activeVaultId = newHandle;
+        }
         saveProfileMeta();
+        saveState(true);
         await saveToCloudFirestore();
-        showToast('Имя профиля обновлено');
+        showToast('Личный профиль сохранён');
+      });
+      document.getElementById('btn-create-fresh-profile').addEventListener('click', async () => {
+        const freshId = 'user-' + Math.random().toString(36).slice(2, 10);
+        activeVaultId = freshId;
+        displayName = 'Новый слушатель';
+        entries = [];
+        inboxEntries = [];
+        saveProfileMeta();
+        saveState(true);
+        await saveToCloudFirestore();
+        updateStatusBar();
+        renderSidebar();
+        openNewNoteForm();
+        accountModal.classList.remove('open');
+        showToast('Создан новый чистый профиль: ' + freshId);
       });
       document.getElementById('btn-restore-profile').addEventListener('click', async () => {
         const targetId = document.getElementById('input-restore-profile-id').value.trim();
         if (!targetId) {
-          showToast('Вставь ID профиля');
+          showToast('Введи логин или ID профиля');
           return;
         }
         const ok = await loadVaultFromCloud(targetId, false);
-        if (ok) {
+        const localRaw = localStorage.getItem(getUserStorageKey(targetId));
+        if (ok || localRaw) {
           activeVaultId = targetId;
+          if (!ok && localRaw) {
+            const parsed = JSON.parse(localRaw);
+            displayName = parsed.displayName || targetId;
+            entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+            inboxEntries = Array.isArray(parsed.inbox) ? parsed.inbox : [];
+          }
           saveProfileMeta();
-          document.getElementById('sidebar-user-badge').textContent = activeVaultId.slice(0, 6) + '…';
-          document.getElementById('my-profile-id-text').textContent = activeVaultId;
+          updateStatusBar();
+          renderSidebar();
+          if (entries.length > 0) openNoteById(entries[entries.length - 1].id);
           accountModal.classList.remove('open');
-          showToast('Дневник подключён с облака');
+          showToast('Вы вошли в профиль: ' + displayName);
         } else {
-          showToast('Профиль с таким ID не найден');
+          showToast('Профиль не найден (проверь логин или облако)');
+        }
+      });
+      document.getElementById('btn-save-custom-firebase').addEventListener('click', () => {
+        const raw = document.getElementById('input-custom-firebase').value.trim();
+        if (!raw) {
+          localStorage.removeItem(CUSTOM_FB_KEY);
+          showToast('Конфиг базы очищен');
+          return;
+        }
+        try {
+          JSON.parse(raw);
+          localStorage.setItem(CUSTOM_FB_KEY, raw);
+          showToast('База подключена! Перезагрузи страницу для активации');
+        } catch (_) {
+          showToast('Неверный JSON конфиг Firebase');
         }
       });
 
