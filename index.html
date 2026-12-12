@@ -359,6 +359,17 @@
       font-size: 12px;
     }
 
+    .inbox-badge {
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
     /* Содержимое вкладок */
     .view-container {
       flex: 1;
@@ -1320,6 +1331,12 @@
             <span style="color: #8e8e93;">📑</span>
             <span>Все якоря</span>
           </button>
+
+          <button id="tab-inbox" type="button" class="tab-btn">
+            <span style="color: #38bdf8;">📥</span>
+            <span>Входящие</span>
+            <span id="inbox-badge" class="inbox-badge" style="display: none;">0</span>
+          </button>
         </div>
 
         <!-- Вкладка 1: Заметка дня / периода (Editor & Reader view) -->
@@ -1544,6 +1561,25 @@
             <div id="feed-list" class="feed-list"></div>
           </div>
         </section>
+
+        <!-- Вкладка 5: Входящие (автоматически собранные треки из браузера) -->
+        <section id="view-inbox" class="view-container">
+          <div class="markdown-page">
+            <div class="note-header-row">
+              <div>
+                <h1 class="note-title" style="font-family: var(--font-sans); font-size: 20px;">Входящие из браузера</h1>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">
+                  Треки, которые расширение автоматически поймало во время прослушивания. Выбери оценку 1–10 — и запись улетит в Vault.
+                </p>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button id="btn-sync-inbox" type="button" class="btn-ghost-sm">↻ Проверить Gist</button>
+                <button id="btn-clear-inbox" type="button" class="btn-danger">Очистить</button>
+              </div>
+            </div>
+            <div id="inbox-list" class="feed-list"></div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -1626,15 +1662,16 @@
       <!-- Блок: Расширение для браузера Chrome / Edge -->
       <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
         <div style="font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-          <span>🧩</span><span>Расширение для Chrome / Edge (автозахват вкладок)</span>
+          <span>🧩</span><span>Расширение для Chrome / Edge (автозахват в фоне)</span>
         </div>
         <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;">
-          Скачай 3 файла ниже в одну папку (например <code style="color: var(--accent-hover);">vault-ext</code>), открой <code style="color: var(--accent-hover);">chrome://extensions</code> → включи <b>Режим разработчика</b> → нажми <b>Загрузить распакованное расширение</b>. Расширение само считает название и ссылку открытой вкладки (YouTube, Spotify, Я.Музыка и др.) и даст выбрать оценку 1–10 в 1 клик.
+          Скачай <b>4 файла</b> ниже в одну папку (например <code style="color: var(--accent-hover);">vault-ext</code>), открой <code style="color: var(--accent-hover);">chrome://extensions</code> → включи <b>Режим разработчика</b> → <b>Загрузить распакованное расширение</b>. Расширение само отследит песни (YouTube, Spotify, Я.Музыка, SoundCloud, VK), когда ты слушаешь их дольше 20 секунд, и сложит во вкладку <b>«📥 Входящие»</b>.
         </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button id="btn-dl-ext-manifest" type="button" class="btn-ghost-sm">1. Скачать manifest.json</button>
-          <button id="btn-dl-ext-popup" type="button" class="btn-ghost-sm">2. Скачать popup.html</button>
-          <button id="btn-dl-ext-js" type="button" class="btn-ghost-sm">3. Скачать popup.js</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <button id="btn-dl-ext-manifest" type="button" class="btn-ghost-sm">1. manifest.json</button>
+          <button id="btn-dl-ext-bg" type="button" class="btn-ghost-sm">2. background.js</button>
+          <button id="btn-dl-ext-popup" type="button" class="btn-ghost-sm">3. popup.html</button>
+          <button id="btn-dl-ext-js" type="button" class="btn-ghost-sm">4. popup.js</button>
         </div>
       </div>
     </div>
@@ -1645,6 +1682,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'obsidian_music_vault_v1';
+      const INBOX_KEY = 'obsidian_music_vault_inbox_v1';
       const GIST_CFG_KEY = 'obsidian_music_vault_gist_cfg_v1';
 
       // Спектр тегов от грустного (индиго/синий) к спокойному (изумрудный) и весёлому (янтарь/золото)
@@ -1764,6 +1802,7 @@
 
       // Состояние
       let entries = [];
+      let inboxItems = [];
       let selectedId = null;
       let isEditing = false;
       let dateMode = 'day';
@@ -1787,11 +1826,17 @@
       const tabGraph = document.getElementById('tab-graph');
       const tabStats = document.getElementById('tab-stats');
       const tabFeed = document.getElementById('tab-feed');
+      const tabInbox = document.getElementById('tab-inbox');
+      const inboxBadge = document.getElementById('inbox-badge');
 
       const viewNote = document.getElementById('view-note');
       const viewGraph = document.getElementById('view-graph');
       const viewStats = document.getElementById('view-stats');
       const viewFeed = document.getElementById('view-feed');
+      const viewInbox = document.getElementById('view-inbox');
+      const inboxListEl = document.getElementById('inbox-list');
+      const btnSyncInbox = document.getElementById('btn-sync-inbox');
+      const btnClearInbox = document.getElementById('btn-clear-inbox');
 
       const demoBanner = document.getElementById('demo-banner');
       const btnClearDemo = document.getElementById('btn-clear-demo');
@@ -1866,6 +1911,7 @@
       const btnGistPull = document.getElementById('btn-gist-pull');
       const btnGistDisconnect = document.getElementById('btn-gist-disconnect');
       const btnDlExtManifest = document.getElementById('btn-dl-ext-manifest');
+      const btnDlExtBg = document.getElementById('btn-dl-ext-bg');
       const btnDlExtPopup = document.getElementById('btn-dl-ext-popup');
       const btnDlExtJs = document.getElementById('btn-dl-ext-js');
 
@@ -1968,6 +2014,35 @@
         } catch (_) {}
         if (!skipCloudPush) {
           scheduleGistPush();
+        }
+      }
+
+      function loadInbox() {
+        try {
+          const raw = localStorage.getItem(INBOX_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) inboxItems = parsed;
+          }
+        } catch (_) {}
+      }
+
+      function saveInbox(skipCloudPush) {
+        try {
+          localStorage.setItem(INBOX_KEY, JSON.stringify(inboxItems));
+        } catch (_) {}
+        updateInboxBadge();
+        if (!skipCloudPush) {
+          scheduleGistPush();
+        }
+      }
+
+      function updateInboxBadge() {
+        if (inboxItems.length > 0) {
+          inboxBadge.style.display = 'inline-block';
+          inboxBadge.textContent = String(inboxItems.length);
+        } else {
+          inboxBadge.style.display = 'none';
         }
       }
 
@@ -2422,11 +2497,13 @@
         tabGraph.classList.toggle('active', tab === 'graph');
         tabStats.classList.toggle('active', tab === 'stats');
         tabFeed.classList.toggle('active', tab === 'feed');
+        tabInbox.classList.toggle('active', tab === 'inbox');
 
         viewNote.classList.toggle('active', tab === 'note');
         viewGraph.classList.toggle('active', tab === 'graph');
         viewStats.classList.toggle('active', tab === 'stats');
         viewFeed.classList.toggle('active', tab === 'feed');
+        viewInbox.classList.toggle('active', tab === 'inbox');
 
         if (tab === 'graph') {
           buildGraphData();
@@ -2435,7 +2512,143 @@
           renderStatsAndHeatmap();
         } else if (tab === 'feed') {
           renderFeed();
+        } else if (tab === 'inbox') {
+          renderInbox();
         }
+      }
+
+      function renderInbox() {
+        inboxListEl.innerHTML = '';
+        if (inboxItems.length === 0) {
+          inboxListEl.innerHTML = `
+            <div style="background: var(--bg-secondary); border: 1px dashed var(--border-color); border-radius: 8px; padding: 22px; text-align: center; color: var(--text-muted); font-size: 13px;">
+              Входящих треков пока нет.<br/>
+              <span style="font-size: 12px; color: var(--text-faint);">Когда расширение поймает прослушанную песню, она автоматически появится здесь.</span>
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...inboxItems].sort((a, b) => (b.capturedAt || '').localeCompare(a.capturedAt || ''));
+        sorted.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'feed-row';
+          card.style.flexDirection = 'column';
+          card.style.alignItems = 'stretch';
+          card.style.cursor = 'default';
+
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.alignItems = 'center';
+          top.style.justifyContent = 'space-between';
+          top.style.gap = '12px';
+
+          const left = document.createElement('div');
+          left.style.display = 'flex';
+          left.style.alignItems = 'center';
+          left.style.gap = '12px';
+          left.style.minWidth = '0';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'cover-thumb sm';
+          renderCoverThumb(thumb, item.url, item.song);
+
+          const meta = document.createElement('div');
+          meta.style.minWidth = '0';
+          meta.innerHTML = `
+            <div style="font-family: var(--font-mono); font-size: 11px; color: #38bdf8; margin-bottom: 2px;">
+              ${item.date || getTodayISO()} · поймано в браузере
+            </div>
+            <div style="font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.song}</div>
+          `;
+
+          left.appendChild(thumb);
+          left.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '6px';
+          actions.style.flexShrink = '0';
+
+          if (item.url) {
+            const a = document.createElement('a');
+            a.href = item.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'btn-ghost-sm';
+            a.textContent = '↗';
+            actions.appendChild(a);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Пропустить трек';
+          delBtn.addEventListener('click', () => {
+            inboxItems = inboxItems.filter((x) => x.id !== item.id);
+            saveInbox();
+            renderInbox();
+          });
+          actions.appendChild(delBtn);
+
+          top.appendChild(left);
+          top.appendChild(actions);
+
+          // Быстрый выбор оценки 1–10 в один клик
+          const rateRow = document.createElement('div');
+          rateRow.style.display = 'flex';
+          rateRow.style.alignItems = 'center';
+          rateRow.style.flexWrap = 'wrap';
+          rateRow.style.gap = '5px';
+          rateRow.style.paddingTop = '8px';
+          rateRow.style.borderTop = '1px solid var(--border-subtle)';
+
+          const hint = document.createElement('span');
+          hint.style.fontSize = '11px';
+          hint.style.fontFamily = 'var(--font-mono)';
+          hint.style.color = 'var(--text-muted)';
+          hint.style.marginRight = '4px';
+          hint.textContent = 'В Vault с оценкой:';
+          rateRow.appendChild(hint);
+
+          for (let s = 1; s <= 10; s++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-ghost-sm';
+            b.style.padding = '3px 8px';
+            b.style.fontFamily = 'var(--font-mono)';
+            b.style.borderColor = getScoreColor(s) + '66';
+            b.style.color = getScoreColor(s);
+            b.textContent = String(s);
+            b.addEventListener('click', () => {
+              const newId = 'note-' + Date.now();
+              const autoTag = s <= 2 ? '#очень-грустно' : s <= 4 ? '#грустно' : s <= 6 ? '#успокоила' : s <= 8 ? '#тепло' : '#весело';
+              entries.push({
+                id: newId,
+                song: item.song,
+                url: item.url || '',
+                mode: 'day',
+                startDate: item.date || getTodayISO(),
+                endDate: item.date || getTodayISO(),
+                score: s,
+                tag: autoTag,
+                isDemo: false
+              });
+              inboxItems = inboxItems.filter((x) => x.id !== item.id);
+              saveInbox(true);
+              saveEntries();
+              updateAllViews();
+              renderInbox();
+              showToast(`Добавлено в Vault (${s}/10 · ${autoTag})`);
+            });
+            rateRow.appendChild(b);
+          }
+
+          card.appendChild(top);
+          card.appendChild(rateRow);
+          inboxListEl.appendChild(card);
+        });
       }
 
       // =========================================================
@@ -2676,6 +2889,9 @@
             files: {
               'music-vault.json': {
                 content: JSON.stringify(entries, null, 2)
+              },
+              'music-vault-inbox.json': {
+                content: JSON.stringify(inboxItems, null, 2)
               }
             }
           };
@@ -2725,18 +2941,31 @@
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           const fileObj = data && data.files && data.files['music-vault.json'];
+          const inboxFileObj = data && data.files && data.files['music-vault-inbox.json'];
+
+          if (inboxFileObj && inboxFileObj.content) {
+            try {
+              const remoteInbox = JSON.parse(inboxFileObj.content);
+              if (Array.isArray(remoteInbox)) {
+                inboxItems = remoteInbox;
+                saveInbox(true);
+                if (activeTab === 'inbox') renderInbox();
+              }
+            } catch (_) {}
+          }
+
           if (fileObj && fileObj.content) {
             const remote = JSON.parse(fileObj.content);
             if (Array.isArray(remote)) {
               entries = remote;
               saveEntries(true);
               updateAllViews();
-              if (entries.length > 0) {
+              if (entries.length > 0 && activeTab !== 'inbox') {
                 const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
                 openNoteById(sorted[0].id);
               }
               setSyncStatus('ok', 'Gist синхр.');
-              if (!silent) showToast(`Загружено из Gist: ${entries.length} заметок`);
+              if (!silent) showToast(`Загружено из Gist: ${entries.length} заметок, входящих: ${inboxItems.length}`);
               return;
             }
           }
@@ -3126,6 +3355,15 @@
       tabGraph.addEventListener('click', () => switchTab('graph'));
       tabStats.addEventListener('click', () => switchTab('stats'));
       tabFeed.addEventListener('click', () => switchTab('feed'));
+      tabInbox.addEventListener('click', () => switchTab('inbox'));
+
+      btnSyncInbox.addEventListener('click', () => pullFromGist(false));
+      btnClearInbox.addEventListener('click', () => {
+        inboxItems = [];
+        saveInbox();
+        renderInbox();
+        showToast('Входящие очищены');
+      });
 
       btnLifebuoy.addEventListener('click', () => showLifebuoyModal(null));
       btnCloseLifebuoy.addEventListener('click', () => lifebuoyModal.classList.remove('open'));
@@ -3195,80 +3433,38 @@
       btnDlExtManifest.addEventListener('click', () => {
         const manifestObj = {
           manifest_version: 3,
-          name: 'Obsidian Music Vault Capture',
-          version: '1.0',
-          description: 'Быстрое сохранение текущего трека из вкладки в Music Vault',
-          permissions: ['activeTab', 'storage'],
+          name: 'Obsidian Music Vault Auto-Capture',
+          version: '2.0',
+          description: 'Фоновый автозахват прослушанных треков для Obsidian Music Vault',
+          permissions: ['tabs', 'activeTab', 'storage', 'alarms'],
+          host_permissions: ['https://api.github.com/*'],
+          background: {
+            service_worker: 'background.js'
+          },
           action: {
             default_popup: 'popup.html',
-            default_title: 'Сохранить трек в Music Vault'
+            default_title: 'Music Vault Auto-Capture'
           }
         };
         downloadTextFile('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/json');
         showToast('Скачан manifest.json');
       });
 
-      btnDlExtPopup.addEventListener('click', () => {
-        const popupHtml = `<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <style>
-    body { width: 320px; margin: 0; padding: 14px; background: #1e1e1e; color: #dcddde; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
-    h3 { margin: 0 0 10px; font-size: 14px; color: #fff; }
-    label { display: block; font-size: 11px; color: #8e8e93; margin: 8px 0 4px; font-family: monospace; }
-    input { width: 100%; box-sizing: border-box; background: #161616; border: 1px solid #2e2e2e; border-radius: 6px; padding: 7px 9px; color: #fff; font-size: 12.5px; outline: none; }
-    input:focus { border-color: #8b5cf6; }
-    .scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 4px; }
-    .s-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 5px; padding: 5px 0; cursor: pointer; font-family: monospace; font-weight: 600; }
-    .s-btn.active { background: #8b5cf6; color: #fff; border-color: #8b5cf6; }
-    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .t-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 999px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: monospace; }
-    .t-btn.active { background: rgba(139, 92, 246, 0.2); color: #fff; border-color: #8b5cf6; }
-    .btn { width: 100%; margin-top: 12px; background: #8b5cf6; color: #fff; border: none; border-radius: 6px; padding: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    .btn:hover { background: #a78bfa; color: #161616; }
-  </style>
-</head>
-<body>
-  <h3>♪ Сохранить в Music Vault</h3>
-  <label>Песня / название вкладки</label>
-  <input id="song" type="text" placeholder="Название трека" />
-  <label>Ссылка</label>
-  <input id="url" type="text" />
-  <label>Состояние (1–10)</label>
-  <div class="scores" id="scores">
-    <button type="button" class="s-btn" data-s="1">1</button>
-    <button type="button" class="s-btn" data-s="2">2</button>
-    <button type="button" class="s-btn" data-s="3">3</button>
-    <button type="button" class="s-btn" data-s="4">4</button>
-    <button type="button" class="s-btn active" data-s="5">5</button>
-    <button type="button" class="s-btn" data-s="6">6</button>
-    <button type="button" class="s-btn" data-s="7">7</button>
-    <button type="button" class="s-btn" data-s="8">8</button>
-    <button type="button" class="s-btn" data-s="9">9</button>
-    <button type="button" class="s-btn" data-s="10">10</button>
-  </div>
-  <label>Тег</label>
-  <div class="tags" id="tags">
-    <button type="button" class="t-btn" data-t="#очень-грустно">#очень-грустно</button>
-    <button type="button" class="t-btn" data-t="#грустно">#грустно</button>
-    <button type="button" class="t-btn" data-t="#успокоила">#успокоила</button>
-    <button type="button" class="t-btn" data-t="#тепло">#тепло</button>
-    <button type="button" class="t-btn" data-t="#весело">#весело</button>
-  </div>
-  <label>URL твоего Vault</label>
-  <input id="vaultUrl" type="text" placeholder="https://yourbestfriendzxc.github.io/music-vault/" />
-  <button id="saveBtn" class="btn" type="button">Открыть и сохранить в Vault ↗</button>
-  <script src="popup.js"><\/script>
-</body>
-</html>`;
-        downloadTextFile('popup.html', popupHtml, 'text/html');
-        showToast('Скачан popup.html');
-      });
+      btnDlExtBg.addEventListener('click', () => {
+        const bgJs = `const MUSIC_DOMAINS = [
+  'youtube.com/watch',
+  'music.youtube.com/watch',
+  'open.spotify.com/track',
+  'music.yandex.',
+  'soundcloud.com/',
+  'vk.com/audio',
+  'vk.com/music'
+];
 
-      btnDlExtJs.addEventListener('click', () => {
-        const popupJs = `let selectedScore = '5';
-let selectedTag = '';
+function isMusicUrl(url) {
+  if (!url) return false;
+  return MUSIC_DOMAINS.some((d) => url.includes(d));
+}
 
 function cleanTitle(raw) {
   if (!raw) return '';
@@ -3281,13 +3477,155 @@ function cleanTitle(raw) {
     .trim();
 }
 
+function getTodayISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 10);
+}
+
+async function captureTrack(tab) {
+  const title = cleanTitle(tab.title || '');
+  const url = tab.url || '';
+  if (!title || title === 'YouTube' || title === 'Spotify' || title === 'Яндекс Музыка') return;
+
+  const store = await chrome.storage.local.get(['autoEnabled', 'pendingTracks', 'lastCapturedUrl', 'gistToken', 'gistId']);
+  if (store.autoEnabled === false) return;
+  if (store.lastCapturedUrl === url) return;
+
+  const list = Array.isArray(store.pendingTracks) ? store.pendingTracks : [];
+  const item = {
+    id: 'auto-' + Date.now(),
+    song: title,
+    url: url,
+    date: getTodayISO(),
+    capturedAt: new Date().toISOString()
+  };
+
+  const updated = [item, ...list.filter((x) => x.url !== url)].slice(0, 40);
+  await chrome.storage.local.set({ pendingTracks: updated, lastCapturedUrl: url });
+  chrome.action.setBadgeText({ text: String(updated.length) });
+  chrome.action.setBadgeBackgroundColor({ color: '#8b5cf6' });
+
+  // Если в расширении указаны GitHub Token и Gist ID — сразу пушим во входящие Gist
+  if (store.gistToken && store.gistId) {
+    try {
+      const res = await fetch('https://api.github.com/gists/' + store.gistId, {
+        headers: { Authorization: 'Bearer ' + store.gistToken, Accept: 'application/vnd.github+json' }
+      });
+      if (res.ok) {
+        const gist = await res.json();
+        let remoteInbox = [];
+        if (gist.files && gist.files['music-vault-inbox.json']) {
+          remoteInbox = JSON.parse(gist.files['music-vault-inbox.json'].content || '[]');
+        }
+        const merged = [item, ...remoteInbox.filter((x) => x.url !== url)].slice(0, 50);
+        await fetch('https://api.github.com/gists/' + store.gistId, {
+          method: 'PATCH',
+          headers: {
+            Authorization: 'Bearer ' + store.gistToken,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: { 'music-vault-inbox.json': { content: JSON.stringify(merged, null, 2) } }
+          })
+        });
+      }
+    } catch (_) {}
+  }
+}
+
+// Проверяем вкладку через 20 секунд после открытия трека
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === 'complete' && tab && isMusicUrl(tab.url)) {
+    setTimeout(async () => {
+      try {
+        const freshTab = await chrome.tabs.get(tabId);
+        if (freshTab && freshTab.url === tab.url) {
+          captureTrack(freshTab);
+        }
+      } catch (_) {}
+    }, 20000);
+  }
+});`;
+        downloadTextFile('background.js', bgJs, 'application/javascript');
+        showToast('Скачан background.js');
+      });
+
+      btnDlExtPopup.addEventListener('click', () => {
+        const popupHtml = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 330px; margin: 0; padding: 14px; background: #1e1e1e; color: #dcddde; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
+    h3 { margin: 0 0 8px; font-size: 14px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 11px; color: #8e8e93; margin: 8px 0 4px; font-family: monospace; }
+    input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; background: #161616; border: 1px solid #2e2e2e; border-radius: 6px; padding: 6px 8px; color: #fff; font-size: 12px; outline: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; background: #161616; border: 1px solid #2e2e2e; border-radius: 6px; padding: 7px 9px; margin-bottom: 8px; }
+    .btn { width: 100%; margin-top: 10px; background: #8b5cf6; color: #fff; border: none; border-radius: 6px; padding: 8px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
+    .btn:hover { background: #a78bfa; color: #161616; }
+    .btn-sec { background: #262626; border: 1px solid #353535; color: #dcddde; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h3><span>♪ Music Vault Capture</span><span id="countBadge" style="font-size:11px;color:#a78bfa;font-family:monospace;">0 в очереди</span></h3>
+  <div class="row">
+    <span style="font-size:12px;">Автосбор треков в фоне (20 сек)</span>
+    <input id="autoToggle" type="checkbox" checked />
+  </div>
+  <label>Текущая вкладка</label>
+  <input id="song" type="text" placeholder="Название трека" />
+  <input id="url" type="text" style="margin-top:4px;" />
+  <button id="sendInboxBtn" class="btn" type="button">Передать очередь в Vault (<span id="btnCount">0</span>) ↗</button>
+  <details style="margin-top:10px;font-size:11.5px;color:#8e8e93;">
+    <summary style="cursor:pointer;">Прямая отправка в GitHub Gist (без открытия вкладки)</summary>
+    <label>GitHub Token (gist)</label>
+    <input id="gistToken" type="password" placeholder="ghp_..." />
+    <label>Gist ID</label>
+    <input id="gistId" type="text" placeholder="ID из окна Gist Sync" />
+    <label>URL твоего Vault</label>
+    <input id="vaultUrl" type="text" placeholder="https://yourbestfriendzxc.github.io/music-vault/" />
+    <button id="saveCfgBtn" class="btn btn-sec" type="button">Сохранить настройки</button>
+  </details>
+  <script src="popup.js"><\/script>
+</body>
+</html>`;
+        downloadTextFile('popup.html', popupHtml, 'text/html');
+        showToast('Скачан popup.html');
+      });
+
+      btnDlExtJs.addEventListener('click', () => {
+        const popupJs = `function cleanTitle(raw) {
+  if (!raw) return '';
+  return raw
+    .replace(/^\\(\\d+\\)\\s*/, '')
+    .replace(/\\s*-\\s*YouTube$/i, '')
+    .replace(/\\s*\\|\\s*Spotify$/i, '')
+    .replace(/\\s*—\\s*Яндекс Музыка$/i, '')
+    .replace(/\\s*-\\s*VK Музыка$/i, '')
+    .trim();
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  const autoToggle = document.getElementById('autoToggle');
   const songInput = document.getElementById('song');
   const urlInput = document.getElementById('url');
+  const countBadge = document.getElementById('countBadge');
+  const btnCount = document.getElementById('btnCount');
+  const gistTokenInput = document.getElementById('gistToken');
+  const gistIdInput = document.getElementById('gistId');
   const vaultUrlInput = document.getElementById('vaultUrl');
 
-  const saved = await chrome.storage.local.get(['vaultUrl']);
-  vaultUrlInput.value = saved.vaultUrl || 'https://yourbestfriendzxc.github.io/music-vault/';
+  const store = await chrome.storage.local.get(['autoEnabled', 'pendingTracks', 'gistToken', 'gistId', 'vaultUrl']);
+  autoToggle.checked = store.autoEnabled !== false;
+  gistTokenInput.value = store.gistToken || '';
+  gistIdInput.value = store.gistId || '';
+  vaultUrlInput.value = store.vaultUrl || 'https://yourbestfriendzxc.github.io/music-vault/';
+
+  let pending = Array.isArray(store.pendingTracks) ? store.pendingTracks : [];
+  countBadge.textContent = pending.length + ' в очереди';
+  btnCount.textContent = String(pending.length);
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab) {
@@ -3295,39 +3633,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     urlInput.value = tab.url || '';
   }
 
-  document.querySelectorAll('.s-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.s-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedScore = btn.dataset.s;
+  autoToggle.addEventListener('change', () => {
+    chrome.storage.local.set({ autoEnabled: autoToggle.checked });
+  });
+
+  document.getElementById('saveCfgBtn').addEventListener('click', async () => {
+    await chrome.storage.local.set({
+      gistToken: gistTokenInput.value.trim(),
+      gistId: gistIdInput.value.trim(),
+      vaultUrl: vaultUrlInput.value.trim() || 'https://yourbestfriendzxc.github.io/music-vault/'
     });
   });
 
-  document.querySelectorAll('.t-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const t = btn.dataset.t;
-      if (selectedTag === t) {
-        selectedTag = '';
-        btn.classList.remove('active');
-      } else {
-        document.querySelectorAll('.t-btn').forEach((b) => b.classList.remove('active'));
-        selectedTag = t;
-        btn.classList.add('active');
-      }
-    });
-  });
-
-  document.getElementById('saveBtn').addEventListener('click', async () => {
+  document.getElementById('sendInboxBtn').addEventListener('click', async () => {
     const base = vaultUrlInput.value.trim() || 'https://yourbestfriendzxc.github.io/music-vault/';
-    await chrome.storage.local.set({ vaultUrl: base });
-
+    const curSong = songInput.value.trim();
+    const curUrl = urlInput.value.trim();
+    if (curSong && !pending.some((x) => x.url === curUrl)) {
+      pending.unshift({ id: 'cur-' + Date.now(), song: curSong, url: curUrl, date: new Date().toISOString().slice(0, 10) });
+    }
     const target = new URL(base);
-    target.searchParams.set('autosave', '1');
-    target.searchParams.set('song', songInput.value.trim());
-    target.searchParams.set('url', urlInput.value.trim());
-    target.searchParams.set('score', selectedScore);
-    if (selectedTag) target.searchParams.set('tag', selectedTag);
-
+    target.searchParams.set('inbox_batch', JSON.stringify(pending.slice(0, 15)));
+    await chrome.storage.local.set({ pendingTracks: [] });
+    chrome.action.setBadgeText({ text: '' });
     chrome.tabs.create({ url: target.toString() });
   });
 });`;
@@ -3378,38 +3706,69 @@ document.addEventListener('DOMContentLoaded', async () => {
         reader.onload = function (ev) {
           try {
             const parsed = JSON.parse(String(ev.target.result));
-            if (!Array.isArray(parsed)) throw new Error('Неверный формат');
-            const valid = parsed.filter((item) => item && typeof item.song === 'string' && typeof item.startDate === 'string');
-            entries = valid;
-            saveEntries();
-            updateAllViews();
-            if (entries.length > 0) openNoteById(entries[0].id);
-            showToast(`Загружено заметок: ${entries.length}`);
+            if (Array.isArray(parsed)) {
+              entries = parsed;
+              saveEntries();
+              updateAllViews();
+              if (entries.length > 0) {
+                const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
+                openNoteById(sorted[0].id);
+              }
+              showToast(`Импортировано заметок: ${entries.length}`);
+            }
           } catch (_) {
             showToast('Ошибка чтения JSON-файла');
           }
-          inputImportJson.value = '';
         };
         reader.readAsText(file);
+        inputImportJson.value = '';
       });
 
       function updateAllViews() {
         const hasDemo = entries.some((e) => e.isDemo);
         demoBanner.style.display = hasDemo ? 'flex' : 'none';
-
-        const uniqueSongs = new Set(entries.map((e) => e.song.trim().toLowerCase()));
         statusNotes.textContent = `${entries.length} заметок`;
+        const uniqueSongs = new Set(entries.map((e) => e.song.trim().toLowerCase()));
         statusSongs.textContent = `${uniqueSongs.size} треков`;
-
         renderSidebar();
         if (activeTab === 'feed') renderFeed();
         if (activeTab === 'stats') renderStatsAndHeatmap();
         if (activeTab === 'graph') buildGraphData();
       }
 
-      // Обработка быстрого сохранения из расширения браузера (?autosave=1&song=...&url=...)
+      // Обработка быстрого сохранения из расширения браузера (?autosave=1 или ?inbox_batch=...)
       function handleIncomingCaptureParams() {
         const params = new URLSearchParams(window.location.search);
+
+        const batchParam = params.get('inbox_batch');
+        if (batchParam) {
+          try {
+            const items = JSON.parse(batchParam);
+            if (Array.isArray(items) && items.length > 0) {
+              const existingUrls = new Set(inboxItems.map((x) => x.url));
+              let added = 0;
+              items.forEach((it) => {
+                if (it && it.song && (!it.url || !existingUrls.has(it.url))) {
+                  inboxItems.unshift({
+                    id: it.id || 'inb-' + Date.now() + Math.random(),
+                    song: String(it.song).trim(),
+                    url: String(it.url || '').trim(),
+                    date: it.date || getTodayISO(),
+                    capturedAt: it.capturedAt || new Date().toISOString()
+                  });
+                  if (it.url) existingUrls.add(it.url);
+                  added++;
+                }
+              });
+              saveInbox();
+              window.history.replaceState({}, '', window.location.pathname);
+              switchTab('inbox');
+              showToast(`Во входящие добавлено треков: ${added}`);
+              return true;
+            }
+          } catch (_) {}
+        }
+
         const songParam = params.get('song');
         if (!songParam) return false;
 
@@ -3443,6 +3802,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Запуск приложения
       loadEntries();
+      loadInbox();
+      updateInboxBadge();
       const cfg = loadGistConfig();
       if (cfg.token) {
         setSyncStatus('ok', 'Gist подключён');
