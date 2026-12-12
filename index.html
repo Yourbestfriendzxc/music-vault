@@ -131,6 +131,25 @@
       border-color: var(--accent);
     }
 
+    .btn-lifebuoy {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn-lifebuoy:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      transform: scale(1.04);
+    }
+
     .sidebar-search {
       padding: 8px 10px;
       border-bottom: 1px solid var(--border-subtle);
@@ -1018,6 +1037,175 @@
       border-color: #3e3e42;
     }
 
+    /* Вкладка "Календарь и статистика" (Heatmap + Analytics) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .heatmap-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .heatmap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      grid-auto-columns: 13px;
+      gap: 3px;
+      width: max-content;
+    }
+
+    .heat-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: #232328;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .heat-cell:hover {
+      transform: scale(1.25);
+      border-color: #ffffff;
+      z-index: 2;
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .top-anchors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Модальные окна (Спасательный круг и Gist Sync) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5c5c60;
+      margin-right: 4px;
+    }
+    .sync-dot.ok {
+      background: #10b981;
+    }
+    .sync-dot.busy {
+      background: #f59e0b;
+    }
+    .sync-dot.err {
+      background: #ef4444;
+    }
+
     /* Нижняя строка состояния Obsidian (Status bar) */
     .status-bar {
       height: 28px;
@@ -1104,6 +1292,9 @@
         width: 82px;
         height: 58px;
       }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -1119,9 +1310,14 @@
             </svg>
             <span>Music Vault</span>
           </div>
-          <button id="btn-new-entry" type="button" class="btn-new-note" title="Создать новую запись">
-            <span>+ Запись</span>
-          </button>
+          <div style="display: flex; align-items: center; gap: 5px;">
+            <button id="btn-lifebuoy" type="button" class="btn-lifebuoy" title="Спасательный круг — подобрать проверенный трек-якорь">
+              <span>🛟</span>
+            </button>
+            <button id="btn-new-entry" type="button" class="btn-new-note" title="Создать новую запись">
+              <span>+ Запись</span>
+            </button>
+          </div>
         </div>
 
         <div class="sidebar-search">
@@ -1145,6 +1341,11 @@
           <button id="tab-graph" type="button" class="tab-btn">
             <span style="color: #a78bfa;">🕸️</span>
             <span>Граф связей</span>
+          </button>
+
+          <button id="tab-stats" type="button" class="tab-btn">
+            <span style="color: #10b981;">📅</span>
+            <span>Календарь и статистика</span>
           </button>
 
           <button id="tab-feed" type="button" class="tab-btn">
@@ -1240,8 +1441,8 @@
                     <div class="editor-preview-strip" id="editor-preview-strip">
                       <div id="editor-cover-box" class="cover-thumb sm"></div>
                       <div class="editor-preview-meta">
-                        <div id="editor-preview-title" class="editor-preview-title">Превью обложки появится автоматически</div>
-                        <div id="editor-preview-sub" class="editor-preview-sub">Вставь ссылку на YouTube для обложки ролика или любой другой сервис</div>
+                        <div id="editor-preview-title" class="editor-preview-title">Превью обложки и название подтянутся автоматически</div>
+                        <div id="editor-preview-sub" class="editor-preview-sub">Вставь ссылку на YouTube — название и обложка подставятся сами</div>
                       </div>
                     </div>
                   </div>
@@ -1325,7 +1526,48 @@
           </div>
         </section>
 
-        <!-- Вкладка 3: Все якоря (хронологический список) -->
+        <!-- Вкладка 3: Календарь (Heatmap) и статистика -->
+        <section id="view-stats" class="view-container">
+          <div class="markdown-page">
+            <div class="note-header-row">
+              <h1 class="note-title" style="font-family: var(--font-sans); font-size: 20px;">Календарь и статистика состояния</h1>
+            </div>
+
+            <div class="stats-grid" id="stats-cards"></div>
+
+            <div class="heatmap-box">
+              <div class="heatmap-header">
+                <span style="font-size: 13px; font-weight: 600; color: #ffffff;">Тепловая карта дней (последние 26 недель)</span>
+                <div class="heatmap-legend">
+                  <span>1</span>
+                  <span style="width: 10px; height: 10px; border-radius: 2px; background: #4338ca; display: inline-block;"></span>
+                  <span style="width: 10px; height: 10px; border-radius: 2px; background: #14b8a6; display: inline-block;"></span>
+                  <span style="width: 10px; height: 10px; border-radius: 2px; background: #eab308; display: inline-block;"></span>
+                  <span style="width: 10px; height: 10px; border-radius: 2px; background: #f97316; display: inline-block;"></span>
+                  <span>10</span>
+                </div>
+              </div>
+              <div class="heatmap-scroll">
+                <div id="heatmap-grid" class="heatmap-grid"></div>
+              </div>
+              <div id="heatmap-hover-info" style="margin-top: 8px; font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted);">
+                Наведи на ячейку или кликни, чтобы открыть день
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div style="font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 10px;">Динамика состояния (1–10) по датам</div>
+              <div id="score-chart-wrap" style="width: 100%; overflow-x: auto;"></div>
+            </div>
+
+            <div class="chart-box" style="margin-bottom: 0;">
+              <div style="font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 10px;">Топ треков-якорей</div>
+              <div id="top-anchors-list" class="top-anchors-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Вкладка 4: Все якоря (хронологический список) -->
         <section id="view-feed" class="view-container">
           <div class="markdown-page">
             <div class="note-header-row">
@@ -1345,6 +1587,9 @@
         <span id="status-songs">0 треков</span>
       </div>
       <div class="status-group">
+        <button id="btn-sync-modal" type="button" class="status-action" title="Облачная синхронизация через GitHub Gist">
+          <span id="sync-dot" class="sync-dot"></span><span id="sync-label">Gist Sync</span>
+        </button>
         <button id="btn-export-md" type="button" class="status-action" title="Скачать все заметки в формате Markdown для настоящего Obsidian">Экспорт .md</button>
         <button id="btn-export-json" type="button" class="status-action" title="Скачать резервную копию JSON">Экспорт JSON</button>
         <label class="status-action" style="cursor: pointer;" title="Загрузить из JSON">
@@ -1355,11 +1600,84 @@
     </footer>
   </div>
 
+  <!-- Модальное окно: Спасательный круг -->
+  <div id="lifebuoy-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title"><span>🛟</span><span>Спасательный круг</span></div>
+        <button id="btn-close-lifebuoy" type="button" class="btn-ghost-sm">✕</button>
+      </div>
+      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">
+        Трек из твоей аптечки, который уже помогал, успокаивал или вытягивал раньше:
+      </p>
+      <div id="lifebuoy-card" class="song-callout" style="margin-bottom: 14px;">
+        <div class="song-callout-main">
+          <div id="lifebuoy-cover" class="cover-thumb sm"></div>
+          <div class="song-callout-info">
+            <div id="lifebuoy-meta" class="song-callout-label">ЯКОРЬ</div>
+            <div id="lifebuoy-song" class="song-callout-title" style="font-size: 15px;">—</div>
+          </div>
+        </div>
+        <a id="lifebuoy-open" href="#" target="_blank" rel="noopener noreferrer" class="btn-open-track" style="padding: 7px 12px; font-size: 12px;">
+          Открыть ↗
+        </a>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 8px;">
+        <button id="btn-lifebuoy-open-note" type="button" class="btn-ghost-sm">Открыть заметку</button>
+        <button id="btn-lifebuoy-next" type="button" class="btn-primary">Другой трек ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: GitHub Gist Sync -->
+  <div id="sync-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title"><span>☁️</span><span>Синхронизация через GitHub Gist</span></div>
+        <button id="btn-close-sync" type="button" class="btn-ghost-sm">✕</button>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+        Чтобы записи автоматически синхронизировались между ПК и телефоном: создай на GitHub токен (Settings → Developer settings → Personal access tokens → Tokens (classic)) с единственной галочкой <code style="color: var(--accent-hover);">gist</code> и вставь его ниже. Данные сохранятся в твой <b>приватный</b> Secret Gist.
+      </p>
+      <div class="form-field" style="margin-bottom: 10px;">
+        <label class="form-label" for="gist-token-input">GitHub Personal Access Token (scope: gist)</label>
+        <input id="gist-token-input" type="password" class="form-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+      </div>
+      <div class="form-field" style="margin-bottom: 14px;">
+        <label class="form-label" for="gist-id-input">Gist ID (создастся автоматически при первой отправке)</label>
+        <input id="gist-id-input" type="text" class="form-input" placeholder="Оставь пустым для создания нового Secret Gist" />
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 16px;">
+        <button id="btn-gist-disconnect" type="button" class="btn-danger">Отключить</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-gist-pull" type="button" class="btn-ghost-sm">Загрузить из Gist ↓</button>
+          <button id="btn-gist-save" type="button" class="btn-primary">Сохранить и синхронизировать</button>
+        </div>
+      </div>
+
+      <!-- Блок: Расширение для браузера Chrome / Edge -->
+      <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+        <div style="font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <span>🧩</span><span>Расширение для Chrome / Edge (автозахват вкладок)</span>
+        </div>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;">
+          Скачай 2 файла ниже в одну папку (например <code style="color: var(--accent-hover);">vault-ext</code>), открой <code style="color: var(--accent-hover);">chrome://extensions</code> → включи <b>Режим разработчика</b> → нажми <b>Загрузить распакованное расширение</b>. Расширение само считает название и ссылку открытой вкладки (YouTube, Spotify, Я.Музыка и др.) и даст выбрать оценку 1–10 в 1 клик.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button id="btn-dl-ext-manifest" type="button" class="btn-ghost-sm">1. Скачать manifest.json</button>
+          <button id="btn-dl-ext-popup" type="button" class="btn-ghost-sm">2. Скачать popup.html</button>
+          <button id="btn-dl-ext-js" type="button" class="btn-ghost-sm">3. Скачать popup.js</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
     (function () {
       const STORAGE_KEY = 'obsidian_music_vault_v1';
+      const GIST_CFG_KEY = 'obsidian_music_vault_gist_cfg_v1';
 
       // Спектр тегов от грустного (индиго/синий) к спокойному (изумрудный) и весёлому (янтарь/золото)
       const TAG_COLORS = {
@@ -1484,8 +1802,10 @@
       let dateMode = 'day'; // 'day' | 'period'
       let selectedTag = '';
       let selectedScore = null; // 1..10 или null
-      let activeTab = 'note'; // 'note' | 'graph' | 'feed'
+      let activeTab = 'note'; // 'note' | 'graph' | 'stats' | 'feed'
       let collapsedFolders = new Set();
+      let lifebuoyCurrentEntry = null;
+      let lastFetchedYtId = '';
 
       // DOM-ссылки
       const sidebar = document.getElementById('sidebar');
@@ -1493,14 +1813,17 @@
       const fileTreeEl = document.getElementById('file-tree');
       const searchInput = document.getElementById('search-input');
       const btnNewEntry = document.getElementById('btn-new-entry');
+      const btnLifebuoy = document.getElementById('btn-lifebuoy');
 
       const tabNote = document.getElementById('tab-note');
       const tabNoteLabel = document.getElementById('tab-note-label');
       const tabGraph = document.getElementById('tab-graph');
+      const tabStats = document.getElementById('tab-stats');
       const tabFeed = document.getElementById('tab-feed');
 
       const viewNote = document.getElementById('view-note');
       const viewGraph = document.getElementById('view-graph');
+      const viewStats = document.getElementById('view-stats');
       const viewFeed = document.getElementById('view-feed');
 
       const demoBanner = document.getElementById('demo-banner');
@@ -1550,7 +1873,38 @@
       const inputImportJson = document.getElementById('input-import-json');
       const toastEl = document.getElementById('toast');
 
-      // Вспомогательные функции дат
+      // DOM: Календарь / статистика
+      const statsCardsEl = document.getElementById('stats-cards');
+      const heatmapGridEl = document.getElementById('heatmap-grid');
+      const heatmapHoverInfo = document.getElementById('heatmap-hover-info');
+      const scoreChartWrap = document.getElementById('score-chart-wrap');
+      const topAnchorsList = document.getElementById('top-anchors-list');
+
+      // DOM: Спасательный круг
+      const lifebuoyModal = document.getElementById('lifebuoy-modal');
+      const btnCloseLifebuoy = document.getElementById('btn-close-lifebuoy');
+      const lifebuoyCover = document.getElementById('lifebuoy-cover');
+      const lifebuoyMeta = document.getElementById('lifebuoy-meta');
+      const lifebuoySong = document.getElementById('lifebuoy-song');
+      const lifebuoyOpen = document.getElementById('lifebuoy-open');
+      const btnLifebuoyOpenNote = document.getElementById('btn-lifebuoy-open-note');
+      const btnLifebuoyNext = document.getElementById('btn-lifebuoy-next');
+
+      // DOM: Gist Sync
+      const btnSyncModal = document.getElementById('btn-sync-modal');
+      const syncDot = document.getElementById('sync-dot');
+      const syncLabel = document.getElementById('sync-label');
+      const syncModal = document.getElementById('sync-modal');
+      const btnCloseSync = document.getElementById('btn-close-sync');
+      const gistTokenInput = document.getElementById('gist-token-input');
+      const gistIdInput = document.getElementById('gist-id-input');
+      const btnGistSave = document.getElementById('btn-gist-save');
+      const btnGistPull = document.getElementById('btn-gist-pull');
+      const btnGistDisconnect = document.getElementById('btn-gist-disconnect');
+      const btnDlExtManifest = document.getElementById('btn-dl-ext-manifest');
+      const btnDlExtPopup = document.getElementById('btn-dl-ext-popup');
+      const btnDlExtJs = document.getElementById('btn-dl-ext-js');
+
       function getTodayISO() {
         const d = new Date();
         const off = d.getTimezoneOffset() * 60000;
@@ -1610,34 +1964,69 @@
           },
           {
             id: 'demo-2',
-            song: 'Good Kid — Mimi\'s Delivery Service',
-            url: 'https://www.youtube.com/watch?v=hY7m5jjJ9mM',
+            song: 'Good Kid — Cicada',
+            url: 'https://www.youtube.com/watch?v=ghEpW5vgCJc',
             mode: 'period',
+            startDate: threeDaysAgo,
+            endDate: today,
+            score: 8,
+            tag: '#тепло',
+            isDemo: true
+          },
+          {
+            id: 'demo-3',
+            song: "Good Kid — Mimi's Delivery Service",
+            url: 'https://www.youtube.com/watch?v=hY7m5jjJ9mM',
+            mode: 'day',
             startDate: weekAgo,
-            endDate: threeDaysAgo,
+            endDate: weekAgo,
             score: 9,
             tag: '#весело',
             isDemo: true
           },
           {
-            id: 'demo-3',
+            id: 'demo-4',
             song: 'beabadoobee — Coffee',
             url: 'https://www.youtube.com/watch?v=C6CeA6vRtW4',
             mode: 'day',
             startDate: twoWeeksAgo,
             endDate: twoWeeksAgo,
-            score: 2,
+            score: 3,
             tag: '#грустно',
             isDemo: true
           }
         ];
-        saveEntries();
       }
 
-      function saveEntries() {
+      function saveEntries(skipCloudPush) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         } catch (_) {}
+        if (!skipCloudPush) {
+          scheduleGistPush();
+        }
+      }
+
+      // Автоподстановка названия видео с YouTube через публичный oEmbed
+      async function tryAutoFillYouTubeTitle(ytId) {
+        if (!ytId || ytId === lastFetchedYtId) return;
+        lastFetchedYtId = ytId;
+        if (inputSong.value.trim()) return;
+
+        editorPreviewSub.textContent = 'Подтягиваю название с YouTube...';
+        try {
+          const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+          const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`);
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          if (data && data.title && !inputSong.value.trim()) {
+            inputSong.value = data.title;
+            updateEditorLivePreview();
+            showToast('Название подтянуто с YouTube');
+          }
+        } catch (_) {
+          editorPreviewSub.textContent = `YouTube обложка · ID: ${ytId}`;
+        }
       }
 
       // Переключение режима даты в форме
@@ -1707,10 +2096,13 @@
         editorPreviewTitle.textContent = song || 'Превью обложки появится автоматически';
         if (info.ytId) {
           editorPreviewSub.textContent = `YouTube обложка · ID: ${info.ytId}`;
+          tryAutoFillYouTubeTitle(info.ytId);
         } else if (url) {
+          lastFetchedYtId = '';
           editorPreviewSub.textContent = `Платформа: ${info.platform}`;
         } else {
-          editorPreviewSub.textContent = 'Вставь ссылку на YouTube для обложки ролика или любой другой сервис';
+          lastFetchedYtId = '';
+          editorPreviewSub.textContent = 'Вставь ссылку на YouTube — название и обложка подставятся сами';
         }
       }
 
@@ -2081,17 +2473,335 @@
         activeTab = tab;
         tabNote.classList.toggle('active', tab === 'note');
         tabGraph.classList.toggle('active', tab === 'graph');
+        tabStats.classList.toggle('active', tab === 'stats');
         tabFeed.classList.toggle('active', tab === 'feed');
 
         viewNote.classList.toggle('active', tab === 'note');
         viewGraph.classList.toggle('active', tab === 'graph');
+        viewStats.classList.toggle('active', tab === 'stats');
         viewFeed.classList.toggle('active', tab === 'feed');
 
         if (tab === 'graph') {
           buildGraphData();
           resizeGraphCanvas();
+        } else if (tab === 'stats') {
+          renderStatsAndHeatmap();
         } else if (tab === 'feed') {
           renderFeed();
+        }
+      }
+
+      // =========================================================
+      // КАЛЕНДАРЬ (HEATMAP) И СТАТИСТИКА СОСТОЯНИЯ
+      // =========================================================
+      function renderStatsAndHeatmap() {
+        const realEntries = entries;
+        const scored = realEntries.filter((e) => Number(e.score) > 0);
+        const avgScore = scored.length
+          ? (scored.reduce((acc, e) => acc + Number(e.score), 0) / scored.length).toFixed(1)
+          : '—';
+
+        // Подсчёт самого частого трека
+        const songCounts = new Map();
+        realEntries.forEach((e) => {
+          const key = e.song.trim();
+          if (!key) return;
+          const prev = songCounts.get(key) || { count: 0, totalScore: 0, scoredCount: 0, sample: e };
+          prev.count += 1;
+          if (Number(e.score) > 0) {
+            prev.totalScore += Number(e.score);
+            prev.scoredCount += 1;
+          }
+          songCounts.set(key, prev);
+        });
+
+        const topSongs = [...songCounts.entries()]
+          .map(([song, info]) => ({
+            song,
+            count: info.count,
+            avg: info.scoredCount ? (info.totalScore / info.scoredCount).toFixed(1) : null,
+            sample: info.sample
+          }))
+          .sort((a, b) => b.count - a.count || (Number(b.avg) || 0) - (Number(a.avg) || 0));
+
+        const topSongName = topSongs.length ? topSongs[0].song : 'Пока нет';
+        const topSongSub = topSongs.length ? `встречается ${topSongs[0].count} раз(а)` : 'добавь первую запись';
+
+        statsCardsEl.innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">Всего якорей</div>
+            <div class="stat-value">${realEntries.length}</div>
+            <div class="stat-sub">уникальных песен: ${songCounts.size}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Среднее состояние</div>
+            <div class="stat-value" style="color: ${scored.length ? getScoreColor(Math.round(Number(avgScore))) : '#fff'};">${avgScore}${scored.length ? '/10' : ''}</div>
+            <div class="stat-sub">оценено дней: ${scored.length}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Главный якорь</div>
+            <div class="stat-value" style="font-size: 14px; font-family: var(--font-sans); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${topSongName}">${topSongName}</div>
+            <div class="stat-sub">${topSongSub}</div>
+          </div>
+        `;
+
+        // Карта дней за последние 26 недель (182 дня)
+        const dayMap = new Map();
+        realEntries.forEach((e) => {
+          const start = new Date(e.startDate + 'T00:00:00');
+          const end = new Date((e.endDate || e.startDate) + 'T00:00:00');
+          if (isNaN(start.getTime())) return;
+          const cur = new Date(start);
+          let guard = 0;
+          while (cur <= end && guard < 120) {
+            const iso = cur.toISOString().slice(0, 10);
+            dayMap.set(iso, e);
+            cur.setDate(cur.getDate() + 1);
+            guard++;
+          }
+        });
+
+        heatmapGridEl.innerHTML = '';
+        const totalDays = 182;
+        for (let i = totalDays - 1; i >= 0; i--) {
+          const iso = getOffsetISO(-i);
+          const entry = dayMap.get(iso);
+          const cell = document.createElement('div');
+          cell.className = 'heat-cell';
+          if (entry) {
+            const c = entry.score
+              ? getScoreColor(Number(entry.score))
+              : (entry.tag && TAG_COLORS[entry.tag] ? TAG_COLORS[entry.tag] : '#8b5cf6');
+            cell.style.background = c;
+            cell.title = `${iso}: ${entry.song}${entry.score ? ` (${entry.score}/10)` : ''}`;
+            cell.addEventListener('mouseenter', () => {
+              heatmapHoverInfo.textContent = `${iso} — ${entry.song}${entry.score ? ` · ${entry.score}/10` : ''}${entry.tag ? ` · ${entry.tag}` : ''}`;
+            });
+            cell.addEventListener('click', () => openNoteById(entry.id));
+          } else {
+            cell.title = `${iso}: нет записи`;
+            cell.addEventListener('mouseenter', () => {
+              heatmapHoverInfo.textContent = `${iso} — нет записи (кликни, чтобы добавить)`;
+            });
+            cell.addEventListener('click', () => {
+              openNewNoteEditor();
+              inputStart.value = iso;
+              inputEnd.value = iso;
+            });
+          }
+          heatmapGridEl.appendChild(cell);
+        }
+
+        // SVG-график динамики оценки 1-10
+        const chronological = [...scored].sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(-20);
+        if (chronological.length < 2) {
+          scoreChartWrap.innerHTML = '<div style="font-size: 12px; color: var(--text-faint);">Добавь минимум 2 записи с оценкой 1–10, чтобы увидеть график динамики.</div>';
+        } else {
+          const w = Math.max(460, chronological.length * 42);
+          const h = 130;
+          const padX = 24;
+          const padY = 20;
+          const pts = chronological.map((e, idx) => {
+            const x = padX + (idx / (chronological.length - 1)) * (w - padX * 2);
+            const y = h - padY - ((Number(e.score) - 1) / 9) * (h - padY * 2);
+            return { x, y, entry: e };
+          });
+          const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          const circles = pts
+            .map((p) => {
+              const c = getScoreColor(Number(p.entry.score));
+              return `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${c}" stroke="#161616" stroke-width="1.5"></circle>
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" fill="#dcddde" font-size="10" font-family="monospace" text-anchor="middle">${p.entry.score}</text>
+                <text x="${p.x.toFixed(1)}" y="${h - 4}" fill="#5c5c60" font-size="9" font-family="monospace" text-anchor="middle">${p.entry.startDate.slice(5)}</text>
+              `;
+            })
+            .join('');
+
+          scoreChartWrap.innerHTML = `
+            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display: block;">
+              <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="#2a2a2e" stroke-dasharray="3,3" />
+              <polyline fill="none" stroke="#8b5cf6" stroke-width="2" points="${polyPoints}" />
+              ${circles}
+            </svg>
+          `;
+        }
+
+        // Топ якорей
+        topAnchorsList.innerHTML = '';
+        if (topSongs.length === 0) {
+          topAnchorsList.innerHTML = '<div style="font-size: 12px; color: var(--text-faint);">Список пока пуст.</div>';
+        } else {
+          topSongs.slice(0, 5).forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'backlink-item';
+            row.innerHTML = `
+              <div style="min-width: 0; display: flex; align-items: center; gap: 10px;">
+                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--accent-hover);">#${idx + 1}</span>
+                <span style="font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.song}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-family: var(--font-mono); font-size: 11.5px;">
+                ${item.avg ? `<span style="color: ${getScoreColor(Math.round(Number(item.avg)))};">★ ${item.avg}/10</span>` : ''}
+                <span style="color: var(--text-muted);">${item.count}×</span>
+              </div>
+            `;
+            row.addEventListener('click', () => openNoteById(item.sample.id));
+            topAnchorsList.appendChild(row);
+          });
+        }
+      }
+
+      // =========================================================
+      // СПАСАТЕЛЬНЫЙ КРУГ (Аптечка проверенных треков)
+      // =========================================================
+      function pickLifebuoyEntry(excludeId) {
+        if (entries.length === 0) return null;
+        // Приоритет: треки с тегами #успокоила / #тепло / #весело / #вытянула или оценкой >= 6
+        const soothingTags = new Set(['#успокоила', '#тепло', '#весело', '#вытянула']);
+        let pool = entries.filter(
+          (e) => (e.tag && soothingTags.has(e.tag)) || (Number(e.score) >= 6)
+        );
+        if (pool.length === 0) pool = [...entries];
+        if (pool.length > 1 && excludeId) {
+          pool = pool.filter((e) => e.id !== excludeId);
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function showLifebuoyModal(excludeId) {
+        const picked = pickLifebuoyEntry(excludeId);
+        if (!picked) {
+          showToast('Добавь хотя бы одну песню в Vault');
+          return;
+        }
+        lifebuoyCurrentEntry = picked;
+        renderCoverThumb(lifebuoyCover, picked.url, picked.song);
+        const parts = [getNoteFilename(picked).replace('.md', '')];
+        if (picked.score) parts.push(`${picked.score}/10`);
+        if (picked.tag) parts.push(picked.tag);
+        lifebuoyMeta.textContent = parts.join(' · ');
+        lifebuoySong.textContent = picked.song;
+
+        if (picked.url) {
+          lifebuoyOpen.href = picked.url;
+          lifebuoyOpen.style.display = 'inline-flex';
+        } else {
+          lifebuoyOpen.style.display = 'none';
+        }
+        lifebuoyModal.classList.add('open');
+      }
+
+      // =========================================================
+      // ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB GIST
+      // =========================================================
+      let gistPushTimer = null;
+
+      function loadGistConfig() {
+        try {
+          const raw = localStorage.getItem(GIST_CFG_KEY);
+          return raw ? JSON.parse(raw) : { token: '', gistId: '' };
+        } catch (_) {
+          return { token: '', gistId: '' };
+        }
+      }
+
+      function saveGistConfig(cfg) {
+        try {
+          localStorage.setItem(GIST_CFG_KEY, JSON.stringify(cfg));
+        } catch (_) {}
+      }
+
+      function setSyncStatus(state, text) {
+        syncDot.className = 'sync-dot' + (state ? ' ' + state : '');
+        syncLabel.textContent = text;
+      }
+
+      function scheduleGistPush() {
+        const cfg = loadGistConfig();
+        if (!cfg.token) return;
+        clearTimeout(gistPushTimer);
+        gistPushTimer = setTimeout(() => pushToGist(true), 1200);
+      }
+
+      async function pushToGist(silent) {
+        const cfg = loadGistConfig();
+        if (!cfg.token) return;
+        setSyncStatus('busy', 'Синхронизация...');
+        try {
+          const payload = {
+            description: 'Obsidian Music Vault Data',
+            public: false,
+            files: {
+              'music-vault.json': {
+                content: JSON.stringify(entries, null, 2)
+              }
+            }
+          };
+          const url = cfg.gistId
+            ? `https://api.github.com/gists/${cfg.gistId}`
+            : 'https://api.github.com/gists';
+          const method = cfg.gistId ? 'PATCH' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            headers: {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.id && data.id !== cfg.gistId) {
+            cfg.gistId = data.id;
+            saveGistConfig(cfg);
+            gistIdInput.value = data.id;
+          }
+          setSyncStatus('ok', 'Gist синхр.');
+          if (!silent) showToast('Синхронизировано с GitHub Gist');
+        } catch (_) {
+          setSyncStatus('err', 'Ошибка Gist');
+          if (!silent) showToast('Не удалось синхронизировать с Gist (проверь токен)');
+        }
+      }
+
+      async function pullFromGist(silent) {
+        const cfg = loadGistConfig();
+        if (!cfg.token || !cfg.gistId) {
+          if (!silent) showToast('Укажи токен и Gist ID');
+          return;
+        }
+        setSyncStatus('busy', 'Загрузка...');
+        try {
+          const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+            headers: {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json'
+            }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const fileObj = data && data.files && data.files['music-vault.json'];
+          if (fileObj && fileObj.content) {
+            const remote = JSON.parse(fileObj.content);
+            if (Array.isArray(remote)) {
+              entries = remote;
+              saveEntries(true);
+              updateAllViews();
+              if (entries.length > 0) {
+                const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
+                openNoteById(sorted[0].id);
+              }
+              setSyncStatus('ok', 'Gist синхр.');
+              if (!silent) showToast(`Загружено из Gist: ${entries.length} заметок`);
+              return;
+            }
+          }
+          setSyncStatus('ok', 'Gist синхр.');
+        } catch (_) {
+          setSyncStatus('err', 'Ошибка Gist');
+          if (!silent) showToast('Ошибка загрузки из Gist');
         }
       }
 
@@ -2478,10 +3188,221 @@
 
       tabNote.addEventListener('click', () => switchTab('note'));
       tabGraph.addEventListener('click', () => switchTab('graph'));
+      tabStats.addEventListener('click', () => switchTab('stats'));
       tabFeed.addEventListener('click', () => switchTab('feed'));
 
-      mobileMenuBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
+      btnLifebuoy.addEventListener('click', () => showLifebuoyModal(null));
+      btnCloseLifebuoy.addEventListener('click', () => lifebuoyModal.classList.remove('open'));
+      lifebuoyModal.addEventListener('click', (e) => {
+        if (e.target === lifebuoyModal) lifebuoyModal.classList.remove('open');
+      });
+      btnLifebuoyNext.addEventListener('click', () => {
+        showLifebuoyModal(lifebuoyCurrentEntry ? lifebuoyCurrentEntry.id : null);
+      });
+      btnLifebuoyOpenNote.addEventListener('click', () => {
+        if (lifebuoyCurrentEntry) {
+          lifebuoyModal.classList.remove('open');
+          openNoteById(lifebuoyCurrentEntry.id);
+        }
+      });
+
+      btnSyncModal.addEventListener('click', () => {
+        const cfg = loadGistConfig();
+        gistTokenInput.value = cfg.token || '';
+        gistIdInput.value = cfg.gistId || '';
+        syncModal.classList.add('open');
+      });
+      btnCloseSync.addEventListener('click', () => syncModal.classList.remove('open'));
+      syncModal.addEventListener('click', (e) => {
+        if (e.target === syncModal) syncModal.classList.remove('open');
+      });
+      btnGistSave.addEventListener('click', async () => {
+        const token = gistTokenInput.value.trim();
+        const gistId = gistIdInput.value.trim();
+        if (!token) {
+          showToast('Вставь GitHub Token');
+          return;
+        }
+        saveGistConfig({ token, gistId });
+        await pushToGist(false);
+        syncModal.classList.remove('open');
+      });
+      btnGistPull.addEventListener('click', async () => {
+        const token = gistTokenInput.value.trim();
+        const gistId = gistIdInput.value.trim();
+        saveGistConfig({ token, gistId });
+        await pullFromGist(false);
+        syncModal.classList.remove('open');
+      });
+      btnGistDisconnect.addEventListener('click', () => {
+        saveGistConfig({ token: '', gistId: '' });
+        gistTokenInput.value = '';
+        gistIdInput.value = '';
+        setSyncStatus('', 'Gist Sync');
+        syncModal.classList.remove('open');
+        showToast('Синхронизация отключена');
+      });
+
+      // Скачивание 3 файлов расширения для Chrome / Edge
+      function downloadTextFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      btnDlExtManifest.addEventListener('click', () => {
+        const manifestObj = {
+          manifest_version: 3,
+          name: 'Obsidian Music Vault Capture',
+          version: '1.0',
+          description: 'Быстрое сохранение текущего трека из вкладки в Music Vault',
+          permissions: ['activeTab', 'storage'],
+          action: {
+            default_popup: 'popup.html',
+            default_title: 'Сохранить трек в Music Vault'
+          }
+        };
+        downloadTextFile('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/json');
+        showToast('Скачан manifest.json');
+      });
+
+      btnDlExtPopup.addEventListener('click', () => {
+        const popupHtml = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 320px; margin: 0; padding: 14px; background: #1e1e1e; color: #dcddde; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
+    h3 { margin: 0 0 10px; font-size: 14px; color: #fff; }
+    label { display: block; font-size: 11px; color: #8e8e93; margin: 8px 0 4px; font-family: monospace; }
+    input { width: 100%; box-sizing: border-box; background: #161616; border: 1px solid #2e2e2e; border-radius: 6px; padding: 7px 9px; color: #fff; font-size: 12.5px; outline: none; }
+    input:focus { border-color: #8b5cf6; }
+    .scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 4px; }
+    .s-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 5px; padding: 5px 0; cursor: pointer; font-family: monospace; font-weight: 600; }
+    .s-btn.active { background: #8b5cf6; color: #fff; border-color: #8b5cf6; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .t-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 99px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: monospace; }
+    .t-btn.active { border-color: #10b981; color: #fff; background: rgba(16,185,129,0.2); }
+    .actions { display: flex; gap: 6px; margin-top: 12px; }
+    button.primary { flex: 1; background: #8b5cf6; color: #fff; border: none; border-radius: 6px; padding: 8px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #262626; color: #dcddde; border: 1px solid #2e2e2e; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+    #status { margin-top: 8px; font-size: 11.5px; color: #34d399; }
+  </style>
+</head>
+<body>
+  <h3>♪ Добавить в Music Vault</h3>
+  <label>Песня (считано из вкладки)</label>
+  <input id="song" type="text" />
+  <label>Ссылка</label>
+  <input id="url" type="url" />
+  <label>Состояние (1–10)</label>
+  <div class="scores" id="scores">
+    <button type="button" class="s-btn" data-v="1">1</button>
+    <button type="button" class="s-btn" data-v="2">2</button>
+    <button type="button" class="s-btn" data-v="3">3</button>
+    <button type="button" class="s-btn" data-v="4">4</button>
+    <button type="button" class="s-btn active" data-v="5">5</button>
+    <button type="button" class="s-btn" data-v="6">6</button>
+    <button type="button" class="s-btn" data-v="7">7</button>
+    <button type="button" class="s-btn" data-v="8">8</button>
+    <button type="button" class="s-btn" data-v="9">9</button>
+    <button type="button" class="s-btn" data-v="10">10</button>
+  </div>
+  <label>Тег</label>
+  <div class="tags" id="tags">
+    <button type="button" class="t-btn" data-t="#очень-грустно">#очень-грустно</button>
+    <button type="button" class="t-btn" data-t="#грустно">#грустно</button>
+    <button type="button" class="t-btn" data-t="#успокоила">#успокоила</button>
+    <button type="button" class="t-btn" data-t="#тепло">#тепло</button>
+    <button type="button" class="t-btn" data-t="#весело">#весело</button>
+  </div>
+  <label>URL твоего Vault (GitHub Pages)</label>
+  <input id="vaultUrl" type="url" placeholder="https://твой-ник.github.io/music-vault/" />
+  <div class="actions">
+    <button id="saveBtn" type="button" class="primary">Открыть и сохранить в Vault</button>
+  </div>
+  <div id="status"></div>
+  <script src="popup.js"><\/script>
+</body>
+</html>`;
+        downloadTextFile('popup.html', popupHtml, 'text/html;charset=utf-8');
+        showToast('Скачан popup.html');
+      });
+
+      btnDlExtJs.addEventListener('click', () => {
+        const currentOrigin = window.location.href.startsWith('http')
+          ? window.location.origin + window.location.pathname
+          : '';
+        const popupJs = `document.addEventListener('DOMContentLoaded', async () => {
+  const songEl = document.getElementById('song');
+  const urlEl = document.getElementById('url');
+  const vaultUrlEl = document.getElementById('vaultUrl');
+  const saveBtn = document.getElementById('saveBtn');
+  let score = 5;
+  let tag = '';
+
+  const saved = await chrome.storage.local.get(['vaultUrl']);
+  vaultUrlEl.value = saved.vaultUrl || ${JSON.stringify(currentOrigin)};
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab) {
+    let cleanTitle = (tab.title || '')
+      .replace(/^\\(\\d+\\)\\s*/, '')
+      .replace(/\\s*-\\s*YouTube$/i, '')
+      .replace(/\\s*\\|\\s*Spotify$/i, '')
+      .replace(/\\s*—\\s*Яндекс\\s*Музыка$/i, '')
+      .trim();
+    songEl.value = cleanTitle;
+    urlEl.value = tab.url || '';
+  }
+
+  document.querySelectorAll('.s-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.s-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      score = Number(b.dataset.v);
+    });
+  });
+
+  document.querySelectorAll('.t-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const t = b.dataset.t;
+      if (tag === t) {
+        tag = '';
+        b.classList.remove('active');
+      } else {
+        document.querySelectorAll('.t-btn').forEach((x) => x.classList.remove('active'));
+        tag = t;
+        b.classList.add('active');
+      }
+    });
+  });
+
+  saveBtn.addEventListener('click', async () => {
+    const base = vaultUrlEl.value.trim();
+    if (!base) {
+      document.getElementById('status').textContent = 'Укажи ссылку на твой сайт Vault';
+      return;
+    }
+    await chrome.storage.local.set({ vaultUrl: base });
+    const target = new URL(base);
+    target.searchParams.set('autosave', '1');
+    target.searchParams.set('song', songEl.value.trim());
+    target.searchParams.set('url', urlEl.value.trim());
+    target.searchParams.set('score', String(score));
+    if (tag) target.searchParams.set('tag', tag);
+    chrome.tabs.create({ url: target.toString() });
+    window.close();
+  });
+});`;
+        downloadTextFile('popup.js', popupJs, 'application/javascript;charset=utf-8');
+        showToast('Скачан popup.js');
       });
 
       // Экспорт в Markdown (.md) для настоящего Obsidian
@@ -2587,17 +3508,65 @@
 
         renderSidebar();
         if (activeTab === 'feed') renderFeed();
+        if (activeTab === 'stats') renderStatsAndHeatmap();
         if (activeTab === 'graph') buildGraphData();
       }
 
       // Запуск приложения
       loadEntries();
-      updateAllViews();
-      if (entries.length > 0) {
-        const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
-        openNoteById(sorted[0].id);
+      const initialGistCfg = loadGistConfig();
+      if (initialGistCfg.token && initialGistCfg.gistId) {
+        setSyncStatus('ok', 'Gist синхр.');
+        pullFromGist(true);
+      } else if (initialGistCfg.token) {
+        setSyncStatus('ok', 'Gist готов');
+      }
+
+      // Обработка быстрого добавления из расширения (?autosave=1&song=...&url=...&score=...&tag=...)
+      const params = new URLSearchParams(window.location.search);
+      const incomingSong = params.get('song');
+      if (incomingSong) {
+        const newId = 'note-' + Date.now();
+        const today = getTodayISO();
+        const incomingUrl = params.get('url') || '';
+        const incomingScore = Number(params.get('score')) || 5;
+        const incomingTag = params.get('tag') || '';
+
+        if (params.get('autosave') === '1') {
+          entries.push({
+            id: newId,
+            song: incomingSong.trim(),
+            url: incomingUrl.trim(),
+            mode: 'day',
+            startDate: today,
+            endDate: today,
+            score: incomingScore,
+            tag: incomingTag,
+            isDemo: false
+          });
+          saveEntries();
+          window.history.replaceState({}, document.title, window.location.pathname);
+          updateAllViews();
+          openNoteById(newId);
+          showToast('Трек из браузера сохранён в Vault!');
+        } else {
+          updateAllViews();
+          openNewNoteEditor();
+          inputSong.value = incomingSong.trim();
+          inputUrl.value = incomingUrl.trim();
+          setSelectedScore(incomingScore);
+          setSelectedTag(incomingTag);
+          updateEditorLivePreview();
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
       } else {
-        openNewNoteEditor();
+        updateAllViews();
+        if (entries.length > 0) {
+          const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
+          openNoteById(sorted[0].id);
+        } else {
+          openNewNoteEditor();
+        }
       }
       drawGraph();
     })();
