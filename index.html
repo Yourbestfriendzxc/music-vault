@@ -701,38 +701,6 @@
       font-family: var(--font-mono);
     }
 
-    .song-callout-info {
-      min-width: 200px;
-      flex: 1;
-    }
-
-    .song-callout-label {
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--accent-hover);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
-    }
-
-    .song-callout-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: #ffffff;
-      word-break: break-word;
-    }
-
-    .song-callout-url {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 420px;
-    }
-
     .btn-open-track {
       display: inline-flex;
       align-items: center;
@@ -1629,7 +1597,7 @@
     </div>
   </div>
 
-  <!-- Модальное окно: GitHub Gist Sync -->
+  <!-- Модальное окно: GitHub Gist Sync и расширение -->
   <div id="sync-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -1661,7 +1629,7 @@
           <span>🧩</span><span>Расширение для Chrome / Edge (автозахват вкладок)</span>
         </div>
         <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;">
-          Скачай 2 файла ниже в одну папку (например <code style="color: var(--accent-hover);">vault-ext</code>), открой <code style="color: var(--accent-hover);">chrome://extensions</code> → включи <b>Режим разработчика</b> → нажми <b>Загрузить распакованное расширение</b>. Расширение само считает название и ссылку открытой вкладки (YouTube, Spotify, Я.Музыка и др.) и даст выбрать оценку 1–10 в 1 клик.
+          Скачай 3 файла ниже в одну папку (например <code style="color: var(--accent-hover);">vault-ext</code>), открой <code style="color: var(--accent-hover);">chrome://extensions</code> → включи <b>Режим разработчика</b> → нажми <b>Загрузить распакованное расширение</b>. Расширение само считает название и ссылку открытой вкладки (YouTube, Spotify, Я.Музыка и др.) и даст выбрать оценку 1–10 в 1 клик.
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
           <button id="btn-dl-ext-manifest" type="button" class="btn-ghost-sm">1. Скачать manifest.json</button>
@@ -1686,13 +1654,12 @@
         '#успокоила': '#10b981',
         '#тепло': '#eab308',
         '#весело': '#f97316',
-        // Совместимость со старыми тегами
         '#вытянула': '#14b8a6',
         '#на-репите': '#8b5cf6',
         '#фокус': '#38bdf8'
       };
 
-      // Цвет для 10-балльной шкалы (1 — холодный синий/индиго, 5 — бирюзовый/изумрудный, 10 — тёплый янтарный/оранжевый)
+      // Цвет для 10-балльной шкалы
       function getScoreColor(score) {
         const map = {
           1: '#4338ca',
@@ -1797,12 +1764,12 @@
 
       // Состояние
       let entries = [];
-      let selectedId = null; // ID текущей открытой заметки или null (режим новой записи)
+      let selectedId = null;
       let isEditing = false;
-      let dateMode = 'day'; // 'day' | 'period'
+      let dateMode = 'day';
       let selectedTag = '';
-      let selectedScore = null; // 1..10 или null
-      let activeTab = 'note'; // 'note' | 'graph' | 'stats' | 'feed'
+      let selectedScore = null;
+      let activeTab = 'note';
       let collapsedFolders = new Set();
       let lifebuoyCurrentEntry = null;
       let lastFetchedYtId = '';
@@ -1873,14 +1840,12 @@
       const inputImportJson = document.getElementById('input-import-json');
       const toastEl = document.getElementById('toast');
 
-      // DOM: Календарь / статистика
       const statsCardsEl = document.getElementById('stats-cards');
       const heatmapGridEl = document.getElementById('heatmap-grid');
       const heatmapHoverInfo = document.getElementById('heatmap-hover-info');
       const scoreChartWrap = document.getElementById('score-chart-wrap');
       const topAnchorsList = document.getElementById('top-anchors-list');
 
-      // DOM: Спасательный круг
       const lifebuoyModal = document.getElementById('lifebuoy-modal');
       const btnCloseLifebuoy = document.getElementById('btn-close-lifebuoy');
       const lifebuoyCover = document.getElementById('lifebuoy-cover');
@@ -1890,7 +1855,6 @@
       const btnLifebuoyOpenNote = document.getElementById('btn-lifebuoy-open-note');
       const btnLifebuoyNext = document.getElementById('btn-lifebuoy-next');
 
-      // DOM: Gist Sync
       const btnSyncModal = document.getElementById('btn-sync-modal');
       const syncDot = document.getElementById('sync-dot');
       const syncLabel = document.getElementById('sync-label');
@@ -2029,7 +1993,6 @@
         }
       }
 
-      // Переключение режима даты в форме
       function setDateMode(mode) {
         dateMode = mode;
         if (mode === 'day') {
@@ -2106,7 +2069,6 @@
         }
       }
 
-      // Открыть форму создания новой заметки
       function openNewNoteEditor() {
         selectedId = null;
         isEditing = false;
@@ -2133,7 +2095,6 @@
         renderSidebar();
       }
 
-      // Открыть существующую заметку в режиме чтения
       function openNoteById(id) {
         const entry = entries.find((e) => e.id === id);
         if (!entry) return;
@@ -2152,7 +2113,6 @@
           readerDateVal.textContent = entry.startDate;
         }
 
-        // Оценка 1-10 в свойствах
         readerScoreVal.innerHTML = '';
         if (entry.score) {
           const sColor = getScoreColor(entry.score);
@@ -2167,7 +2127,6 @@
           readerScoreVal.innerHTML = '<span style="color: var(--text-faint); font-size: 12px;">—</span>';
         }
 
-        // Тег
         readerTagVal.innerHTML = '';
         if (entry.tag) {
           const color = TAG_COLORS[entry.tag] || '#8b5cf6';
@@ -2182,7 +2141,6 @@
           readerTagVal.innerHTML = '<span style="color: var(--text-faint); font-size: 12px;">—</span>';
         }
 
-        // Ссылка в свойствах и кнопка открытия
         readerLinkVal.innerHTML = '';
         if (entry.url) {
           const a = document.createElement('a');
@@ -2210,7 +2168,6 @@
           : (entry.tag && TAG_COLORS[entry.tag] ? TAG_COLORS[entry.tag] : '#8b5cf6');
         readerCallout.style.borderLeftColor = accentColor;
 
-        // Обложка и бейдж оценки на карточке
         renderCoverThumb(readerCoverBox, entry.url, entry.song);
         if (entry.score) {
           const sColor = getScoreColor(entry.score);
@@ -2224,8 +2181,6 @@
         }
 
         readerSongTitle.textContent = entry.song;
-
-        // Обратные ссылки (Backlinks): другие дни с той же песней или тем же тегом
         renderBacklinks(entry);
 
         noteEditor.style.display = 'none';
@@ -2235,7 +2190,6 @@
         renderSidebar();
       }
 
-      // Отрисовка блока Backlinks
       function renderBacklinks(currentEntry) {
         backlinksList.innerHTML = '';
         const normSong = currentEntry.song.trim().toLowerCase();
@@ -2277,7 +2231,6 @@
         });
       }
 
-      // Переход в режим редактирования текущей заметки
       function startEditCurrent() {
         const entry = entries.find((e) => e.id === selectedId);
         if (!entry) return;
@@ -2299,7 +2252,6 @@
         noteEditor.style.display = 'block';
       }
 
-      // Удаление текущей заметки
       function deleteCurrentNote() {
         if (!selectedId) return;
         entries = entries.filter((e) => e.id !== selectedId);
@@ -2314,7 +2266,6 @@
         updateAllViews();
       }
 
-      // Фильтрация записей по строке поиска в сайдбаре
       function getFilteredEntries() {
         const q = searchInput.value.trim().toLowerCase();
         const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
@@ -2329,7 +2280,6 @@
         });
       }
 
-      // Отрисовка древа файлов по месяцам в левом сайдбаре
       function renderSidebar() {
         const filtered = getFilteredEntries();
         fileTreeEl.innerHTML = '';
@@ -2339,10 +2289,9 @@
           return;
         }
 
-        // Группировка по YYYY-MM
         const folders = new Map();
         filtered.forEach((entry) => {
-          const monthKey = entry.startDate.slice(0, 7); // YYYY-MM
+          const monthKey = entry.startDate.slice(0, 7);
           if (!folders.has(monthKey)) {
             folders.set(monthKey, []);
           }
@@ -2404,7 +2353,6 @@
         });
       }
 
-      // Отрисовка вкладки "Все якоря"
       function renderFeed() {
         const filtered = getFilteredEntries();
         feedList.innerHTML = '';
@@ -2468,7 +2416,6 @@
         });
       }
 
-      // Переключение вкладок
       function switchTab(tab) {
         activeTab = tab;
         tabNote.classList.toggle('active', tab === 'note');
@@ -2501,7 +2448,6 @@
           ? (scored.reduce((acc, e) => acc + Number(e.score), 0) / scored.length).toFixed(1)
           : '—';
 
-        // Подсчёт самого частого трека
         const songCounts = new Map();
         realEntries.forEach((e) => {
           const key = e.song.trim();
@@ -2545,7 +2491,6 @@
           </div>
         `;
 
-        // Карта дней за последние 26 недель (182 дня)
         const dayMap = new Map();
         realEntries.forEach((e) => {
           const start = new Date(e.startDate + 'T00:00:00');
@@ -2592,7 +2537,6 @@
           heatmapGridEl.appendChild(cell);
         }
 
-        // SVG-график динамики оценки 1-10
         const chronological = [...scored].sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(-20);
         if (chronological.length < 2) {
           scoreChartWrap.innerHTML = '<div style="font-size: 12px; color: var(--text-faint);">Добавь минимум 2 записи с оценкой 1–10, чтобы увидеть график динамики.</div>';
@@ -2627,7 +2571,6 @@
           `;
         }
 
-        // Топ якорей
         topAnchorsList.innerHTML = '';
         if (topSongs.length === 0) {
           topAnchorsList.innerHTML = '<div style="font-size: 12px; color: var(--text-faint);">Список пока пуст.</div>';
@@ -2656,7 +2599,6 @@
       // =========================================================
       function pickLifebuoyEntry(excludeId) {
         if (entries.length === 0) return null;
-        // Приоритет: треки с тегами #успокоила / #тепло / #весело / #вытянула или оценкой >= 6
         const soothingTags = new Set(['#успокоила', '#тепло', '#весело', '#вытянула']);
         let pool = entries.filter(
           (e) => (e.tag && soothingTags.has(e.tag)) || (Number(e.score) >= 6)
@@ -2827,7 +2769,6 @@
         const nodes = [];
         const links = [];
 
-        // Узлы песен (уникальные по названию)
         entries.forEach((entry) => {
           const key = entry.song.trim().toLowerCase();
           if (!songMap.has(key)) {
@@ -2847,7 +2788,6 @@
           }
         });
 
-        // Узлы дней/периодов и связи к песням (масштабируем и красим по оценке 1–10)
         entries.forEach((entry) => {
           const score = Number(entry.score) || 0;
           const nodeRadius = score > 0 ? 5 + score * 0.65 : 6.5;
@@ -2902,7 +2842,6 @@
         const springK = 0.035;
         const centerPull = 0.008;
 
-        // Отталкивание между узлами
         for (let i = 0; i < graphNodes.length; i++) {
           for (let j = i + 1; j < graphNodes.length; j++) {
             const a = graphNodes[i];
@@ -2921,7 +2860,6 @@
           }
         }
 
-        // Притяжение по связям (пружины)
         graphLinks.forEach((link) => {
           const dx = link.target.x - link.source.x;
           const dy = link.target.y - link.source.y;
@@ -2935,7 +2873,6 @@
           link.target.vy -= fy;
         });
 
-        // Гравитация к центру и затухание
         graphNodes.forEach((n) => {
           if (n === draggedNode) return;
           n.vx += -n.x * centerPull;
@@ -2964,7 +2901,6 @@
             ctx.translate(rect.width / 2 + camera.x, rect.height / 2 + camera.y);
             ctx.scale(camera.zoom, camera.zoom);
 
-            // Линии связей
             graphLinks.forEach((link) => {
               const isHighlighted =
                 hoveredNode && (link.source === hoveredNode || link.target === hoveredNode);
@@ -2976,7 +2912,6 @@
               ctx.stroke();
             });
 
-            // Узлы и подписи
             graphNodes.forEach((node) => {
               const isHovered = node === hoveredNode;
               const isConnected =
@@ -2998,7 +2933,6 @@
                 ctx.stroke();
               }
 
-              // Подпись узла
               ctx.font = node.type === 'song' ? '600 11.5px sans-serif' : '10.5px monospace';
               ctx.textAlign = 'center';
               ctx.fillStyle = isHovered || isConnected ? '#ffffff' : 'rgba(220, 221, 222, 0.78)';
@@ -3011,7 +2945,6 @@
         animFrameId = requestAnimationFrame(drawGraph);
       }
 
-      // Мышь и тач для графа
       let pointerDownPos = { x: 0, y: 0 };
 
       graphCanvas.addEventListener('pointerdown', (e) => {
@@ -3062,7 +2995,6 @@
           const sx = e.clientX - rect.left;
           const sy = e.clientY - rect.top;
           const moved = Math.hypot(sx - pointerDownPos.x, sy - pointerDownPos.y);
-          // Если это был клик без перетаскивания — открываем заметку дня
           if (moved < 5 && draggedNode.type === 'day' && draggedNode.entryId) {
             openNoteById(draggedNode.entryId);
           }
@@ -3090,8 +3022,12 @@
       });
 
       // =========================================================
-      // СОБЫТИЯ ФОРМЫ И ЭКСПОРТА
+      // СОБЫТИЯ ФОРМЫ, МОБИЛЬНОГО МЕНЮ И ЭКСПОРТА
       // =========================================================
+      mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+
       modeDayBtn.addEventListener('click', () => setDateMode('day'));
       modePeriodBtn.addEventListener('click', () => setDateMode('period'));
 
@@ -3287,32 +3223,30 @@
     .s-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 5px; padding: 5px 0; cursor: pointer; font-family: monospace; font-weight: 600; }
     .s-btn.active { background: #8b5cf6; color: #fff; border-color: #8b5cf6; }
     .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .t-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 99px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: monospace; }
-    .t-btn.active { border-color: #10b981; color: #fff; background: rgba(16,185,129,0.2); }
-    .actions { display: flex; gap: 6px; margin-top: 12px; }
-    button.primary { flex: 1; background: #8b5cf6; color: #fff; border: none; border-radius: 6px; padding: 8px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #262626; color: #dcddde; border: 1px solid #2e2e2e; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
-    #status { margin-top: 8px; font-size: 11.5px; color: #34d399; }
+    .t-btn { background: #161616; border: 1px solid #2e2e2e; color: #8e8e93; border-radius: 999px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: monospace; }
+    .t-btn.active { background: rgba(139, 92, 246, 0.2); color: #fff; border-color: #8b5cf6; }
+    .btn { width: 100%; margin-top: 12px; background: #8b5cf6; color: #fff; border: none; border-radius: 6px; padding: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn:hover { background: #a78bfa; color: #161616; }
   </style>
 </head>
 <body>
-  <h3>♪ Добавить в Music Vault</h3>
-  <label>Песня (считано из вкладки)</label>
-  <input id="song" type="text" />
+  <h3>♪ Сохранить в Music Vault</h3>
+  <label>Песня / название вкладки</label>
+  <input id="song" type="text" placeholder="Название трека" />
   <label>Ссылка</label>
-  <input id="url" type="url" />
+  <input id="url" type="text" />
   <label>Состояние (1–10)</label>
   <div class="scores" id="scores">
-    <button type="button" class="s-btn" data-v="1">1</button>
-    <button type="button" class="s-btn" data-v="2">2</button>
-    <button type="button" class="s-btn" data-v="3">3</button>
-    <button type="button" class="s-btn" data-v="4">4</button>
-    <button type="button" class="s-btn active" data-v="5">5</button>
-    <button type="button" class="s-btn" data-v="6">6</button>
-    <button type="button" class="s-btn" data-v="7">7</button>
-    <button type="button" class="s-btn" data-v="8">8</button>
-    <button type="button" class="s-btn" data-v="9">9</button>
-    <button type="button" class="s-btn" data-v="10">10</button>
+    <button type="button" class="s-btn" data-s="1">1</button>
+    <button type="button" class="s-btn" data-s="2">2</button>
+    <button type="button" class="s-btn" data-s="3">3</button>
+    <button type="button" class="s-btn" data-s="4">4</button>
+    <button type="button" class="s-btn active" data-s="5">5</button>
+    <button type="button" class="s-btn" data-s="6">6</button>
+    <button type="button" class="s-btn" data-s="7">7</button>
+    <button type="button" class="s-btn" data-s="8">8</button>
+    <button type="button" class="s-btn" data-s="9">9</button>
+    <button type="button" class="s-btn" data-s="10">10</button>
   </div>
   <label>Тег</label>
   <div class="tags" id="tags">
@@ -3322,178 +3256,139 @@
     <button type="button" class="t-btn" data-t="#тепло">#тепло</button>
     <button type="button" class="t-btn" data-t="#весело">#весело</button>
   </div>
-  <label>URL твоего Vault (GitHub Pages)</label>
-  <input id="vaultUrl" type="url" placeholder="https://твой-ник.github.io/music-vault/" />
-  <div class="actions">
-    <button id="saveBtn" type="button" class="primary">Открыть и сохранить в Vault</button>
-  </div>
-  <div id="status"></div>
+  <label>URL твоего Vault</label>
+  <input id="vaultUrl" type="text" placeholder="https://yourbestfriendzxc.github.io/music-vault/" />
+  <button id="saveBtn" class="btn" type="button">Открыть и сохранить в Vault ↗</button>
   <script src="popup.js"><\/script>
 </body>
 </html>`;
-        downloadTextFile('popup.html', popupHtml, 'text/html;charset=utf-8');
+        downloadTextFile('popup.html', popupHtml, 'text/html');
         showToast('Скачан popup.html');
       });
 
       btnDlExtJs.addEventListener('click', () => {
-        const currentOrigin = window.location.href.startsWith('http')
-          ? window.location.origin + window.location.pathname
-          : '';
-        const popupJs = `document.addEventListener('DOMContentLoaded', async () => {
-  const songEl = document.getElementById('song');
-  const urlEl = document.getElementById('url');
-  const vaultUrlEl = document.getElementById('vaultUrl');
-  const saveBtn = document.getElementById('saveBtn');
-  let score = 5;
-  let tag = '';
+        const popupJs = `let selectedScore = '5';
+let selectedTag = '';
+
+function cleanTitle(raw) {
+  if (!raw) return '';
+  return raw
+    .replace(/^\\(\\d+\\)\\s*/, '')
+    .replace(/\\s*-\\s*YouTube$/i, '')
+    .replace(/\\s*\\|\\s*Spotify$/i, '')
+    .replace(/\\s*—\\s*Яндекс Музыка$/i, '')
+    .replace(/\\s*-\\s*VK Музыка$/i, '')
+    .trim();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const songInput = document.getElementById('song');
+  const urlInput = document.getElementById('url');
+  const vaultUrlInput = document.getElementById('vaultUrl');
 
   const saved = await chrome.storage.local.get(['vaultUrl']);
-  vaultUrlEl.value = saved.vaultUrl || ${JSON.stringify(currentOrigin)};
+  vaultUrlInput.value = saved.vaultUrl || 'https://yourbestfriendzxc.github.io/music-vault/';
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab) {
-    let cleanTitle = (tab.title || '')
-      .replace(/^\\(\\d+\\)\\s*/, '')
-      .replace(/\\s*-\\s*YouTube$/i, '')
-      .replace(/\\s*\\|\\s*Spotify$/i, '')
-      .replace(/\\s*—\\s*Яндекс\\s*Музыка$/i, '')
-      .trim();
-    songEl.value = cleanTitle;
-    urlEl.value = tab.url || '';
+    songInput.value = cleanTitle(tab.title || '');
+    urlInput.value = tab.url || '';
   }
 
-  document.querySelectorAll('.s-btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.s-btn').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      score = Number(b.dataset.v);
+  document.querySelectorAll('.s-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.s-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedScore = btn.dataset.s;
     });
   });
 
-  document.querySelectorAll('.t-btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      const t = b.dataset.t;
-      if (tag === t) {
-        tag = '';
-        b.classList.remove('active');
+  document.querySelectorAll('.t-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.t;
+      if (selectedTag === t) {
+        selectedTag = '';
+        btn.classList.remove('active');
       } else {
-        document.querySelectorAll('.t-btn').forEach((x) => x.classList.remove('active'));
-        tag = t;
-        b.classList.add('active');
+        document.querySelectorAll('.t-btn').forEach((b) => b.classList.remove('active'));
+        selectedTag = t;
+        btn.classList.add('active');
       }
     });
   });
 
-  saveBtn.addEventListener('click', async () => {
-    const base = vaultUrlEl.value.trim();
-    if (!base) {
-      document.getElementById('status').textContent = 'Укажи ссылку на твой сайт Vault';
-      return;
-    }
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const base = vaultUrlInput.value.trim() || 'https://yourbestfriendzxc.github.io/music-vault/';
     await chrome.storage.local.set({ vaultUrl: base });
+
     const target = new URL(base);
     target.searchParams.set('autosave', '1');
-    target.searchParams.set('song', songEl.value.trim());
-    target.searchParams.set('url', urlEl.value.trim());
-    target.searchParams.set('score', String(score));
-    if (tag) target.searchParams.set('tag', tag);
+    target.searchParams.set('song', songInput.value.trim());
+    target.searchParams.set('url', urlInput.value.trim());
+    target.searchParams.set('score', selectedScore);
+    if (selectedTag) target.searchParams.set('tag', selectedTag);
+
     chrome.tabs.create({ url: target.toString() });
-    window.close();
   });
 });`;
-        downloadTextFile('popup.js', popupJs, 'application/javascript;charset=utf-8');
+        downloadTextFile('popup.js', popupJs, 'application/javascript');
         showToast('Скачан popup.js');
       });
 
-      // Экспорт в Markdown (.md) для настоящего Obsidian
+      // Экспорт в Markdown (.md) в формате Obsidian
       btnExportMd.addEventListener('click', () => {
         if (entries.length === 0) {
-          showToast('Нет записей для экспорта');
+          showToast('Нет заметок для экспорта');
           return;
         }
-        const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
-        const mdContent = sorted
-          .map((e) => {
-            const lines = [
-              `# [[${getNoteFilename(e).replace('.md', '')}]]`,
-              '---',
-              `дата: ${e.mode === 'period' && e.endDate !== e.startDate ? `${e.startDate} — ${e.endDate}` : e.startDate}`,
-              `песня: "${e.song.replace(/"/g, '\\"')}"`,
-              e.score ? `оценка: ${e.score}/10` : null,
-              e.tag ? `тег: ${e.tag.replace('#', '')}` : null,
-              e.url ? `ссылка: ${e.url}` : null,
-              '---',
-              e.url ? `> [!music] [${e.song}](${e.url})` : `> [!music] ${e.song}`,
-              ''
-            ].filter(Boolean);
-            return lines.join('\n');
-          })
-          .join('\n\n');
+        const sorted = [...entries].sort((a, b) => a.startDate.localeCompare(b.startDate));
+        const chunks = sorted.map((e) => {
+          const lines = ['---'];
+          if (e.mode === 'period' && e.endDate !== e.startDate) {
+            lines.push(`period: "${e.startDate}..${e.endDate}"`);
+          } else {
+            lines.push(`date: ${e.startDate}`);
+          }
+          lines.push(`song: "${e.song.replace(/"/g, '\\"')}"`);
+          if (e.score) lines.push(`score: ${e.score}/10`);
+          if (e.tag) lines.push(`tags: [${e.tag.replace('#', '')}]`);
+          if (e.url) lines.push(`url: "${e.url}"`);
+          lines.push('---', '');
+          lines.push(`# ${getNoteFilename(e).replace('.md', '')}`);
+          lines.push(`> [!music] ${e.song}`);
+          if (e.url) lines.push(`> ${e.url}`);
+          return lines.join('\n');
+        });
 
-        const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `obsidian-music-vault-${getTodayISO()}.md`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        downloadTextFile(`obsidian-music-vault-${getTodayISO()}.md`, chunks.join('\n\n---\n\n'), 'text/markdown;charset=utf-8');
         showToast('Экспортировано в Markdown (.md)');
       });
 
-      // Экспорт JSON
+      // Экспорт в JSON
       btnExportJson.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `music-vault-${getTodayISO()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        downloadTextFile(`music-vault-${getTodayISO()}.json`, JSON.stringify(entries, null, 2), 'application/json');
         showToast('Резервная копия JSON скачана');
       });
 
-      // Импорт JSON
+      // Импорт из JSON
       inputImportJson.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = function (ev) {
           try {
-            const imported = JSON.parse(ev.target.result);
-            if (!Array.isArray(imported)) throw new Error();
-            const existingIds = new Set(entries.map((x) => x.id));
-            let count = 0;
-            imported.forEach((item) => {
-              if (item && item.song && item.startDate) {
-                const id = item.id && !existingIds.has(item.id)
-                  ? item.id
-                  : 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-                entries.push({
-                  id,
-                  song: String(item.song),
-                  url: item.url ? String(item.url) : '',
-                  mode: item.mode === 'period' ? 'period' : 'day',
-                  startDate: String(item.startDate),
-                  score: item.score ? Number(item.score) : null,
-                  tag: item.tag ? String(item.tag) : '',
-                  isDemo: false
-                });
-                count++;
-              }
-            });
+            const parsed = JSON.parse(String(ev.target.result));
+            if (!Array.isArray(parsed)) throw new Error('Неверный формат');
+            const valid = parsed.filter((item) => item && typeof item.song === 'string' && typeof item.startDate === 'string');
+            entries = valid;
             saveEntries();
             updateAllViews();
-            if (entries.length > 0) openNoteById(entries[entries.length - 1].id);
-            showToast(`Импортировано заметок: ${count}`);
+            if (entries.length > 0) openNoteById(entries[0].id);
+            showToast(`Загружено заметок: ${entries.length}`);
           } catch (_) {
-            showToast('Ошибка чтения JSON');
-          } finally {
-            inputImportJson.value = '';
+            showToast('Ошибка чтения JSON-файла');
           }
+          inputImportJson.value = '';
         };
         reader.readAsText(file);
       });
@@ -3502,9 +3397,9 @@
         const hasDemo = entries.some((e) => e.isDemo);
         demoBanner.style.display = hasDemo ? 'flex' : 'none';
 
-        const uniqueSongs = new Set(entries.map((e) => e.song.trim().toLowerCase())).size;
+        const uniqueSongs = new Set(entries.map((e) => e.song.trim().toLowerCase()));
         statusNotes.textContent = `${entries.length} заметок`;
-        statusSongs.textContent = `${uniqueSongs} треков`;
+        statusSongs.textContent = `${uniqueSongs.size} треков`;
 
         renderSidebar();
         if (activeTab === 'feed') renderFeed();
@@ -3512,55 +3407,50 @@
         if (activeTab === 'graph') buildGraphData();
       }
 
-      // Запуск приложения
-      loadEntries();
-      const initialGistCfg = loadGistConfig();
-      if (initialGistCfg.token && initialGistCfg.gistId) {
-        setSyncStatus('ok', 'Gist синхр.');
-        pullFromGist(true);
-      } else if (initialGistCfg.token) {
-        setSyncStatus('ok', 'Gist готов');
-      }
+      // Обработка быстрого сохранения из расширения браузера (?autosave=1&song=...&url=...)
+      function handleIncomingCaptureParams() {
+        const params = new URLSearchParams(window.location.search);
+        const songParam = params.get('song');
+        if (!songParam) return false;
 
-      // Обработка быстрого добавления из расширения (?autosave=1&song=...&url=...&score=...&tag=...)
-      const params = new URLSearchParams(window.location.search);
-      const incomingSong = params.get('song');
-      if (incomingSong) {
-        const newId = 'note-' + Date.now();
+        const urlParam = params.get('url') || '';
+        const scoreParam = Number(params.get('score')) || 5;
+        const tagParam = params.get('tag') || '';
         const today = getTodayISO();
-        const incomingUrl = params.get('url') || '';
-        const incomingScore = Number(params.get('score')) || 5;
-        const incomingTag = params.get('tag') || '';
 
         if (params.get('autosave') === '1') {
+          const newId = 'note-' + Date.now();
           entries.push({
             id: newId,
-            song: incomingSong.trim(),
-            url: incomingUrl.trim(),
+            song: songParam.trim(),
+            url: urlParam.trim(),
             mode: 'day',
             startDate: today,
             endDate: today,
-            score: incomingScore,
-            tag: incomingTag,
+            score: scoreParam,
+            tag: tagParam,
             isDemo: false
           });
           saveEntries();
-          window.history.replaceState({}, document.title, window.location.pathname);
+          window.history.replaceState({}, '', window.location.pathname);
           updateAllViews();
           openNoteById(newId);
-          showToast('Трек из браузера сохранён в Vault!');
-        } else {
-          updateAllViews();
-          openNewNoteEditor();
-          inputSong.value = incomingSong.trim();
-          inputUrl.value = incomingUrl.trim();
-          setSelectedScore(incomingScore);
-          setSelectedTag(incomingTag);
-          updateEditorLivePreview();
-          window.history.replaceState({}, document.title, window.location.pathname);
+          showToast(`Сохранено из расширения: ${songParam.trim()}`);
+          return true;
         }
-      } else {
-        updateAllViews();
+        return false;
+      }
+
+      // Запуск приложения
+      loadEntries();
+      const cfg = loadGistConfig();
+      if (cfg.token) {
+        setSyncStatus('ok', 'Gist подключён');
+      }
+      updateAllViews();
+
+      const handledCapture = handleIncomingCaptureParams();
+      if (!handledCapture) {
         if (entries.length > 0) {
           const sorted = [...entries].sort((a, b) => b.startDate.localeCompare(a.startDate));
           openNoteById(sorted[0].id);
@@ -3568,6 +3458,11 @@
           openNewNoteEditor();
         }
       }
+
+      if (cfg.token && cfg.gistId && !handledCapture) {
+        pullFromGist(true);
+      }
+
       drawGraph();
     })();
   </script>
