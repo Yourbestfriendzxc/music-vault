@@ -3527,25 +3527,53 @@ async function captureTrack(tab) {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            files: { 'music-vault-inbox.json': { content: JSON.stringify(merged, null, 2) } }
+            files: {
+              'music-vault-inbox.json': {
+                content: JSON.stringify(merged, null, 2)
+              }
+            }
           })
         });
+        await chrome.storage.local.set({ lastSyncStatus: 'OK: ' + title });
       }
-    } catch (_) {}
+    } catch (err) {
+      await chrome.storage.local.set({ lastSyncStatus: 'Ошибка Gist: ' + String(err) });
+    }
   }
 }
 
-// Проверяем вкладку через 20 секунд после открытия трека
+// Проверяем вкладку при смене URL или заголовка (включая SPA-переходы на YouTube)
+const pendingTimers = new Map();
+
+function scheduleCapture(tabId, url) {
+  if (!isMusicUrl(url)) return;
+  if (pendingTimers.has(tabId)) {
+    clearTimeout(pendingTimers.get(tabId));
+  }
+  const t = setTimeout(async () => {
+    pendingTimers.delete(tabId);
+    try {
+      const freshTab = await chrome.tabs.get(tabId);
+      if (freshTab && freshTab.url === url) {
+        captureTrack(freshTab);
+      }
+    } catch (_) {}
+  }, 10000);
+  pendingTimers.set(tabId, t);
+}
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'complete' && tab && isMusicUrl(tab.url)) {
-    setTimeout(async () => {
-      try {
-        const freshTab = await chrome.tabs.get(tabId);
-        if (freshTab && freshTab.url === tab.url) {
-          captureTrack(freshTab);
-        }
-      } catch (_) {}
-    }, 20000);
+  if (tab && isMusicUrl(tab.url) && (changeInfo.url || changeInfo.title || changeInfo.status === 'complete')) {
+    scheduleCapture(tabId, tab.url);
+  }
+});
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === 'CAPTURE_NOW' && msg.tab) {
+    chrome.storage.local.set({ lastCapturedUrl: '' }).then(() => {
+      captureTrack(msg.tab).then(() => sendResponse({ ok: true }));
+    });
+    return true;
   }
 });`;
         downloadTextFile('background.js', bgJs, 'application/javascript');
@@ -3577,7 +3605,9 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   <label>Текущая вкладка</label>
   <input id="song" type="text" placeholder="Название трека" />
   <input id="url" type="text" style="margin-top:4px;" />
-  <button id="sendInboxBtn" class="btn" type="button">Передать очередь в Vault (<span id="btnCount">0</span>) ↗</button>
+  <button id="captureNowBtn" class="btn" type="button">Отправить текущий трек в Gist сейчас</button>
+  <button id="sendInboxBtn" class="btn btn-sec" type="button">Открыть Vault с очередью (<span id="btnCount">0</span>) ↗</button>
+  <div id="statusMsg" style="margin-top:6px;font-size:11px;color:#8e8e93;font-family:monospace;"></div>
   <details style="margin-top:10px;font-size:11.5px;color:#8e8e93;">
     <summary style="cursor:pointer;">Прямая отправка в GitHub Gist (без открытия вкладки)</summary>
     <label>GitHub Token (gist)</label>
@@ -3616,12 +3646,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const gistTokenInput = document.getElementById('gistToken');
   const gistIdInput = document.getElementById('gistId');
   const vaultUrlInput = document.getElementById('vaultUrl');
+  const statusMsg = document.getElementById('statusMsg');
 
-  const store = await chrome.storage.local.get(['autoEnabled', 'pendingTracks', 'gistToken', 'gistId', 'vaultUrl']);
+  const store = await chrome.storage.local.get(['autoEnabled', 'pendingTracks', 'gistToken', 'gistId', 'vaultUrl', 'lastSyncStatus']);
   autoToggle.checked = store.autoEnabled !== false;
   gistTokenInput.value = store.gistToken || '';
   gistIdInput.value = store.gistId || '';
   vaultUrlInput.value = store.vaultUrl || 'https://yourbestfriendzxc.github.io/music-vault/';
+  if (store.lastSyncStatus) statusMsg.textContent = store.lastSyncStatus;
 
   let pending = Array.isArray(store.pendingTracks) ? store.pendingTracks : [];
   countBadge.textContent = pending.length + ' в очереди';
@@ -3643,6 +3675,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       gistId: gistIdInput.value.trim(),
       vaultUrl: vaultUrlInput.value.trim() || 'https://yourbestfriendzxc.github.io/music-vault/'
     });
+    statusMsg.textContent = 'Настройки сохранены';
+  });
+
+  document.getElementById('captureNowBtn').addEventListener('click', async () => {
+    if (!tab) return;
+    statusMsg.textContent = 'Отправляю в Gist...';
+    await chrome.runtime.sendMessage({
+      type: 'CAPTURE_NOW',
+      tab: { title: songInput.value.trim() || tab.title, url: urlInput.value.trim() || tab.url }
+    });
+    const fresh = await chrome.storage.local.get(['lastSyncStatus', 'pendingTracks']);
+    statusMsg.textContent = fresh.lastSyncStatus || 'Отправлено!';
+    if (Array.isArray(fresh.pendingTracks)) {
+      btnCount.textContent = String(fresh.pendingTracks.length);
+      countBadge.textContent = fresh.pendingTracks.length + ' в очереди';
+    }
   });
 
   document.getElementById('sendInboxBtn').addEventListener('click', async () => {
